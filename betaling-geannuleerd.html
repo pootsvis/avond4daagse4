@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -31,7 +30,7 @@
 
       <p class="pp-lead">
         Je hebt de betaling afgebroken.
-        Je inschrijving is nog niet betaald.
+        Je inschrijving wordt niet bewaard.
       </p>
     </div>
   </section>
@@ -42,17 +41,19 @@
       <div class="pp-card">
         <span class="pp-chip">Betaling geannuleerd</span>
 
-        <h2>Wil je het opnieuw proberen?</h2>
+        <h2 id="cancelTitle">Je gegevens worden verwijderd.</h2>
 
-        <p class="pp-muted">
-          Je inschrijfgegevens zijn bewaard.
-          Je kunt teruggaan naar het controleoverzicht
-          en de betaling opnieuw starten.
+        <p id="cancelMessage" class="pp-muted" role="status" aria-live="polite">
+          We controleren de betaling en verwijderen daarna
+          de voorlopige inschrijfgegevens.
         </p>
 
-        <a href="controle.html"
-           class="pp-btn pp-btn--dark">
-          Terug naar mijn inschrijving
+        <a id="cancelLink"
+           href="inschrijven.html"
+           class="pp-btn pp-btn--dark"
+           style="margin-top:24px"
+           hidden>
+          Opnieuw inschrijven
         </a>
       </div>
 
@@ -69,6 +70,132 @@
     </div>
   </div>
 </footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+
+  const API_URL = "http://localhost:5278";
+
+  const REGISTRATION_KEY = "a4d_registration_pending";
+  const PAYMENT_REGISTRATION_KEY = "a4d_registration_created";
+  const PAYMENT_SESSION_KEY = "a4d_stripe_session_id";
+
+  const title = document.getElementById("cancelTitle");
+  const message = document.getElementById("cancelMessage");
+  const link = document.getElementById("cancelLink");
+
+  const showLink = () => {
+    link.hidden = false;
+  };
+
+  let registration = null;
+  let sessionId = null;
+
+  try {
+    const savedRegistration = sessionStorage.getItem(
+      PAYMENT_REGISTRATION_KEY
+    );
+
+    const savedSessionId = sessionStorage.getItem(
+      PAYMENT_SESSION_KEY
+    );
+
+    registration = savedRegistration
+      ? JSON.parse(savedRegistration)
+      : null;
+
+    sessionId = savedSessionId;
+
+  } catch (error) {
+    console.error("Lokale betaalgegevens lezen mislukt:", error);
+  }
+
+  if (
+    !registration ||
+    !Number.isInteger(registration.inschrijvingId) ||
+    !sessionId
+  ) {
+    // Er is geen lokale sessie meer om op te ruimen.
+    sessionStorage.removeItem(REGISTRATION_KEY);
+    sessionStorage.removeItem(PAYMENT_REGISTRATION_KEY);
+    sessionStorage.removeItem(PAYMENT_SESSION_KEY);
+
+    title.textContent = "Je kunt opnieuw beginnen.";
+    message.textContent =
+      "Er zijn geen openstaande betaalgegevens gevonden. " +
+      "Je kunt een nieuwe inschrijving starten.";
+
+    showLink();
+    return;
+  }
+
+  try {
+    const query = new URLSearchParams({
+      inschrijvingId: String(registration.inschrijvingId),
+      sessionId: sessionId
+    });
+
+    const response = await fetch(
+      API_URL + "/api/Betaling/annuleren?" + query.toString(),
+      {
+        method: "POST",
+        cache: "no-store"
+      }
+    );
+
+    if (response.status === 204 || response.status === 404) {
+
+      sessionStorage.removeItem(REGISTRATION_KEY);
+      sessionStorage.removeItem(PAYMENT_REGISTRATION_KEY);
+      sessionStorage.removeItem(PAYMENT_SESSION_KEY);
+
+      title.textContent = "Je inschrijving is geannuleerd.";
+
+      message.textContent =
+        "Je voorlopige inschrijfgegevens zijn verwijderd. " +
+        "Wil je toch meedoen? Dan kun je opnieuw inschrijven.";
+
+      showLink();
+      return;
+    }
+
+    if (response.status === 409) {
+      const errorText = await response.text();
+
+      title.textContent = "Controle van de betaling nodig.";
+
+      message.textContent =
+        errorText ||
+        "De betaling blijkt mogelijk al afgerond. " +
+        "Je inschrijving is daarom niet verwijderd. " +
+        "Controleer je betaalstatus voordat je opnieuw inschrijft.";
+
+      showLink();
+      return;
+    }
+
+    const errorText = await response.text();
+
+    throw new Error(
+      errorText || "De inschrijving kon niet worden verwijderd."
+    );
+
+  } catch (error) {
+    console.error("Annulering verwerken mislukt:", error);
+
+    title.textContent = "Verwijderen is nog niet gelukt.";
+
+    message.textContent =
+      "De backend kon de voorlopige inschrijving niet verwijderen. " +
+      "Ververs deze pagina om het opnieuw te proberen. " +
+      "Start nog geen nieuwe inschrijving.";
+
+    // De gegevens blijven in sessionStorage staan,
+    // zodat de verwijdering opnieuw geprobeerd kan worden.
+    //showLink();
+  }
+});
+</script>
 
 </body>
 </html>

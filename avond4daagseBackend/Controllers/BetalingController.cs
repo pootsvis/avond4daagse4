@@ -1,4 +1,3 @@
-
 using Avond4DaagseBackend.DTOs;
 using Avond4DaagseBackend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -38,6 +37,43 @@ public class BetalingController(
         }
     }
 
+    // Annulering na terugkeer vanuit Stripe.
+    // Het sessienummer wordt gecontroleerd voordat gegevens worden verwijderd.
+    [AllowAnonymous]
+    [HttpPost("annuleren")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AnnuleerStripeCheckout(
+        [FromQuery] int inschrijvingId,
+        [FromQuery] string sessionId)
+    {
+        try
+        {
+            await betalingService.AnnuleerStripeCheckout(
+                inschrijvingId,
+                sessionId
+            );
+
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
+        catch (StripeException)
+        {
+            return StatusCode(
+                StatusCodes.Status502BadGateway,
+                "De Stripe-sessie kon niet worden gecontroleerd. Probeer het opnieuw."
+            );
+        }
+    }
+
     [AllowAnonymous]
     [HttpPost("webhook")]
     public async Task<IActionResult> VerwerkStripeWebhook()
@@ -57,7 +93,8 @@ public class BetalingController(
         {
             await betalingService.VerwerkStripeWebhook(
                 payload,
-                stripeSignature);
+                stripeSignature
+            );
 
             return Ok();
         }

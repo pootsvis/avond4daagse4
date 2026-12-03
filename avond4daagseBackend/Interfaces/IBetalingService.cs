@@ -1,4 +1,3 @@
-
 using Avond4DaagseBackend.DTOs;
 
 namespace Avond4DaagseBackend.Interfaces;
@@ -12,5 +11,10 @@ public interface IBetalingService
     Task VerwerkStripeWebhook(
         string payload,
         string stripeSignature
+    );
+
+    Task AnnuleerStripeCheckout(
+        int inschrijvingId,
+        string sessionId
     );
 }

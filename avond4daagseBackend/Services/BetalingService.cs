@@ -1,4 +1,3 @@
-
 using Avond4DaagseBackend.Data;
 using Avond4DaagseBackend.DTOs;
 using Avond4DaagseBackend.Interfaces;
@@ -39,6 +38,12 @@ public class BetalingService(
                 "De inschrijving bevat geen deelnemers.");
         }
 
+        if (inschrijving.Status == "Betaald")
+        {
+            throw new InvalidOperationException(
+                "Deze inschrijving is al betaald.");
+        }
+
         bool alBetaald = inschrijving.Transacties.Any(t =>
             t.Betaalstatus == "Betaald" ||
             t.Betaling?.Status == "Geslaagd");
@@ -52,7 +57,6 @@ public class BetalingService(
         decimal bedrag =
             inschrijving.AantalDeelnemers * BedragPerDeelnemer;
 
-        // Bestaande openstaande Stripe-transactie hergebruiken.
         Transactie? transactie = inschrijving.Transacties
             .FirstOrDefault(t =>
                 t.Rekening == "Stripe" &&
@@ -137,6 +141,151 @@ public class BetalingService(
         };
     }
 
+    public async Task AnnuleerStripeCheckout(
+        int inschrijvingId,
+        string sessionId)
+    {
+        if (inschrijvingId <= 0 ||
+            string.IsNullOrWhiteSpace(sessionId))
+        {
+            throw new InvalidOperationException(
+                "De inschrijving of Stripe-sessie ontbreekt.");
+        }
+
+        // Zoek de transactie die precies bij deze Stripe-sessie hoort.
+        var transactie = await context.Transacties
+            .Include(t => t.Betaling)
+            .FirstOrDefaultAsync(t =>
+                t.InschrijvingId == inschrijvingId &&
+                t.StripeCheckoutSessionId == sessionId);
+
+        if (transactie == null)
+        {
+            throw new KeyNotFoundException(
+                "De bijbehorende betaling is niet gevonden.");
+        }
+
+        // Een betaalde transactie mag nooit worden verwijderd.
+        if (transactie.Betaalstatus == "Betaald" ||
+            transactie.Betaling != null)
+        {
+            throw new InvalidOperationException(
+                "Deze inschrijving is al betaald en kan niet worden geannuleerd.");
+        }
+
+        var inschrijving = await context.Inschrijvingen
+            .Include(i => i.Contactpersoon)
+            .FirstOrDefaultAsync(i =>
+                i.InschrijvingId == inschrijvingId);
+
+        if (inschrijving == null)
+        {
+            throw new KeyNotFoundException(
+                "De bijbehorende inschrijving is niet gevonden.");
+        }
+
+        if (inschrijving.Status == "Betaald")
+        {
+            throw new InvalidOperationException(
+                "Deze inschrijving is al betaald en kan niet worden verwijderd.");
+        }
+
+        // Controleer de echte status bij Stripe.
+        var stripeService = new SessionService();
+        var stripeSession = await stripeService.GetAsync(sessionId);
+
+        if (stripeSession.PaymentStatus == "paid" ||
+            stripeSession.Status == "complete")
+        {
+            throw new InvalidOperationException(
+                "Stripe geeft aan dat deze betaling al is afgerond. De inschrijving blijft behouden.");
+        }
+
+        // Zorg dat een oude Checkout-link niet alsnog gebruikt kan worden.
+        if (stripeSession.Status == "open")
+        {
+            await stripeService.ExpireAsync(sessionId);
+        }
+
+        // Deelnemers met hun gekoppelde persoon en deelname ophalen.
+        var deelnemers = await context.Deelnemers
+            .Include(d => d.Persoon)
+            .Include(d => d.Deelname)
+            .Where(d => d.InschrijvingId == inschrijvingId)
+            .ToListAsync();
+
+        foreach (var deelnemer in deelnemers)
+        {
+            int persoonId = deelnemer.DeelnemerId;
+            int deelnameId = deelnemer.DeelnameId;
+
+            context.Deelnemers.Remove(deelnemer);
+
+            // Een persoon mag niet worden verwijderd als die ook
+            // vrijwilliger is of contactvragen heeft.
+            bool isVrijwilliger = await context.Vrijwilligers
+                .AnyAsync(v => v.VrijwilligersId == persoonId);
+
+            bool heeftContactvragen = await context.Contactvragen
+                .AnyAsync(c => c.PersoonId == persoonId);
+
+            if (!isVrijwilliger && !heeftContactvragen)
+            {
+                var persoon = await context.Personen
+                    .FirstOrDefaultAsync(p =>
+                        p.PersoonId == persoonId);
+
+                if (persoon != null)
+                {
+                    context.Personen.Remove(persoon);
+                }
+            }
+
+            // Een deelname kan door meerdere deelnemers worden gebruikt.
+            // Verwijder deze daarom alleen als niemand anders ernaar verwijst.
+            bool deelnameWordtNogGebruikt =
+                await context.Deelnemers.AnyAsync(d =>
+                    d.DeelnameId == deelnameId &&
+                    d.DeelnemerId != persoonId);
+
+            if (!deelnameWordtNogGebruikt)
+            {
+                var deelname = await context.Deelnames
+                    .FirstOrDefaultAsync(d =>
+                        d.DeelnameId == deelnameId);
+
+                if (deelname != null)
+                {
+                    context.Deelnames.Remove(deelname);
+                }
+            }
+        }
+
+        // Verwijder alleen de contactpersoon als die niet
+        // aan een andere inschrijving gekoppeld is.
+        bool contactpersoonWordtNogGebruikt =
+            await context.Inschrijvingen.AnyAsync(i =>
+                i.ContactpersoonId == inschrijving.ContactpersoonId &&
+                i.InschrijvingId != inschrijvingId);
+
+        if (!contactpersoonWordtNogGebruikt)
+        {
+            context.Contactpersonen.Remove(
+                inschrijving.Contactpersoon
+            );
+        }
+
+        context.Transacties.Remove(transactie);
+        context.Inschrijvingen.Remove(inschrijving);
+
+        await context.SaveChangesAsync();
+
+        logger.LogInformation(
+            "Geannuleerde inschrijving {Id} en bijbehorende voorlopige gegevens verwijderd.",
+            inschrijvingId
+        );
+    }
+
     public async Task VerwerkStripeWebhook(
         string payload,
         string stripeSignature)
@@ -204,7 +353,6 @@ public class BetalingService(
                 "De Stripe-sessie hoort niet bij deze transactie.");
         }
 
-        // Voorkomt dat dezelfde webhook de betaling dubbel verwerkt.
         if (transactie.Betaalstatus == "Betaald" &&
             transactie.Betaling != null)
         {
@@ -232,7 +380,6 @@ public class BetalingService(
 
         await context.SaveChangesAsync();
 
-        // E-mail is niet nodig om de betaling als geslaagd op te slaan.
         try
         {
             string bericht = $"""
@@ -258,18 +405,21 @@ public class BetalingService(
             await emailService.VerstuurAsync(
                 inschrijving.Contactpersoon.Email,
                 $"Avond4daagse 2027 - Betaalbevestiging #{inschrijving.InschrijvingId}",
-                bericht);
+                bericht
+            );
 
             logger.LogInformation(
                 "Betaalbevestiging verzonden voor inschrijving {Id}.",
-                inschrijving.InschrijvingId);
+                inschrijving.InschrijvingId
+            );
         }
         catch (Exception ex)
         {
             logger.LogWarning(
                 "Betaalbevestiging voor inschrijving {Id} kon niet worden verzonden: {Type}",
                 inschrijving.InschrijvingId,
-                ex.GetType().Name);
+                ex.GetType().Name
+            );
         }
     }
 }
