@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("61faceaf-9094-48e1-b50d-a0fbee837862")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("avond4daagseBackend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+111c480056ae25ddc525fba41bc899eab8f0d787")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+94f8f02c90ebc8df3aeaab6bf62addd5ce00856c")]
 [assembly: System.Reflection.AssemblyProductAttribute("avond4daagseBackend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("avond4daagseBackend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,3 +1,7 @@
+
+using Avond4DaagseBackend.DTOs;
+using Avond4DaagseBackend.Models;
+
 namespace Avond4DaagseBackend.Interfaces;
 
 public interface ITransactieService
