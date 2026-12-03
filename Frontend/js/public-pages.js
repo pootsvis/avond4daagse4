@@ -3,12 +3,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ==========================================
   // AVOND4DAAGSE 2027
-  // PUBLIEKE PAGINA'S + INSCHRIJVING
+  // PUBLIEKE PAGINA'S + INSCHRIJVING + STRIPE
   // ==========================================
 
-  const API_URL = "http://localhost:5278";
-  const REGISTRATION_KEY = "a4d_registration_pending";
-  const PRICE_PER_PERSON = 8.50;
+const API_URL = "http://localhost:5278";
+const REGISTRATION_KEY = "a4d_registration_pending";
+const PAYMENT_REGISTRATION_KEY = "a4d_registration_created";
+const PAYMENT_SESSION_KEY = "a4d_stripe_session_id";
+const PRICE_PER_PERSON = 8.50;
 
 
   // ==========================================
@@ -288,9 +290,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (agreement) {
       agreement.textContent =
-        "Ik begrijp dat mijn testinschrijving " +
-        "na de laatste bevestiging in de database " +
-        "wordt opgeslagen, zonder betaling.";
+        "Ik begrijp dat mijn inschrijving na bevestiging " +
+        "wordt opgeslagen en dat ik daarna via Stripe " +
+        "de betaling kan afronden.";
     }
 
 
@@ -370,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="pp-field-grid">
 
           <label>
-            School of groep
+            Schoolnaam
             <input
               name="school[]"
               type="text"
@@ -529,7 +531,6 @@ document.addEventListener("DOMContentLoaded", () => {
           )
         ];
 
-        // Alle gegevens PER deelnemer ophalen.
         const deelnemers = fieldsets.map(fieldset => {
 
           const voornaam = fieldset.querySelector(
@@ -554,7 +555,6 @@ document.addEventListener("DOMContentLoaded", () => {
             ).value
           );
 
-          // NIEUW: begeleiderskeuze ophalen.
           const begeleiderKeuze = fieldset.querySelector(
             '[name="begeleider[]"]'
           ).value;
@@ -565,12 +565,8 @@ document.addEventListener("DOMContentLoaded", () => {
             schoolOfGroep,
             geboortedatum,
             hoeveelheidKeer,
-
-            // Ja wordt true, Nee wordt false.
             neemtBegeleiderMee:
               begeleiderKeuze === "ja",
-
-            // Alleen voor controle van de invoer.
             begeleiderKeuze
           };
         });
@@ -671,9 +667,6 @@ document.addEventListener("DOMContentLoaded", () => {
         // 11. GEGEVENS TIJDELIJK OPSLAAN
         // ====================================
 
-        // De begeleiderKeuze is alleen nodig
-        // tijdens het controleren van het formulier.
-        // De backend ontvangt de boolean.
         const deelnemersVoorBackend = deelnemers.map(
           ({ begeleiderKeuze, ...gegevens }) => gegevens
         );
@@ -695,6 +688,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
+          // Een nieuwe inschrijving begint altijd schoon.
+          // Oude betaalpogingen mogen niet opnieuw worden gebruikt.
+          sessionStorage.removeItem(PAYMENT_REGISTRATION_KEY);
+          sessionStorage.removeItem(PAYMENT_SESSION_KEY);
+
           sessionStorage.setItem(
             REGISTRATION_KEY,
             JSON.stringify(draft)
@@ -712,10 +710,8 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        // Nog niet naar de database sturen.
-        // Eerst de controlepagina openen.
         window.location.assign(
-          "betalen.html"
+          "controle.html"
         );
       }
     );
@@ -791,355 +787,418 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+// ==========================================
+// 13. CONTROLEPAGINA
+// ==========================================
 
-  // ==========================================
-  // 13. CONTROLEPAGINA
-  // ==========================================
+const paymentButton = document.getElementById(
+  "ppPaymentDemo"
+);
 
-  const paymentButton = document.getElementById(
-    "ppPaymentDemo"
+if (paymentButton) {
+
+  const paymentStatus = document.getElementById(
+    "ppPaymentStatus"
   );
 
-  if (paymentButton) {
+  const countElement = document.getElementById(
+    "ppPaymentCount"
+  );
 
-    const paymentStatus = document.getElementById(
-      "ppPaymentStatus"
+  const distanceElement = document.getElementById(
+    "ppPaymentDistance"
+  );
+
+  const totalElement = document.getElementById(
+    "ppPaymentTotal"
+  );
+
+  const participantsReview = document.getElementById(
+    "ppParticipantsReview"
+  );
+
+  let draft = null;
+  let savedRegistration = null;
+
+  // ----------------------------------------
+  // TIJDELIJKE INSCHRIJFGEGEVENS OPHALEN
+  // ----------------------------------------
+
+  try {
+    const savedDraft = sessionStorage.getItem(
+      REGISTRATION_KEY
     );
 
-    let draft = null;
+    if (savedDraft) {
+      draft = JSON.parse(savedDraft);
+    }
+  } catch (error) {
+    console.error(
+      "Inschrijfgegevens lezen mislukt:",
+      error
+    );
+  }
 
-    try {
+  // ----------------------------------------
+  // EVENTUEEL AANGEMAAKTE INSCHRIJVING OPHALEN
+  // ----------------------------------------
 
-      const saved = sessionStorage.getItem(
-        REGISTRATION_KEY
-      );
+  try {
+    const savedPaymentRegistration = sessionStorage.getItem(
+      PAYMENT_REGISTRATION_KEY
+    );
 
-      if (saved) {
-        draft = JSON.parse(saved);
-      }
-
-    } catch (error) {
-
-      console.warn(
-        "Inschrijfgegevens lezen mislukt.",
-        error
+    if (savedPaymentRegistration) {
+      savedRegistration = JSON.parse(
+        savedPaymentRegistration
       );
     }
-
-    const countElement = document.getElementById(
-      "ppPaymentCount"
+  } catch (error) {
+    console.error(
+      "Opgeslagen inschrijving lezen mislukt:",
+      error
     );
+  }
 
-    const distanceElement = document.getElementById(
-      "ppPaymentDistance"
-    );
+  const heeftDraft =
+    draft &&
+    Array.isArray(draft.deelnemers) &&
+    draft.deelnemers.length > 0;
 
-    const totalElement = document.getElementById(
-      "ppPaymentTotal"
-    );
+  const heeftOpgeslagenInschrijving =
+    savedRegistration &&
+    Number.isInteger(savedRegistration.inschrijvingId) &&
+    savedRegistration.inschrijvingId > 0;
 
+  // ----------------------------------------
+  // OVERZICHT INVULLEN
+  // ----------------------------------------
 
-    // ========================================
-    // 14. OVERZICHT INVULLEN
-    // ========================================
+  if (heeftDraft) {
 
-    if (
-      draft &&
-      Array.isArray(draft.deelnemers)
-    ) {
+    const aantal = draft.deelnemers.length;
+    const totaal = aantal * PRICE_PER_PERSON;
 
-      if (countElement) {
-        countElement.textContent = String(
-          draft.aantalDeelnemers
-        );
-      }
+    if (countElement) {
+      countElement.textContent = String(aantal);
+    }
 
-      if (distanceElement) {
-        distanceElement.textContent =
-          draft.afstandKm + " km";
-      }
+    if (distanceElement) {
+      distanceElement.textContent =
+        draft.afstandKm + " km";
+    }
 
-      if (totalElement) {
-
-        totalElement.textContent = (
-          draft.aantalDeelnemers *
-          PRICE_PER_PERSON
-        ).toLocaleString("nl-NL", {
+    if (totalElement) {
+      totalElement.textContent =
+        totaal.toLocaleString("nl-NL", {
           style: "currency",
           currency: "EUR"
         });
-      }
+    }
 
-      // Deelnemers met begeleiderskeuze tonen.
-      const overviewCard = countElement?.closest(
-        ".pp-card"
-      );
+    // Alle deelnemers tonen.
+    if (participantsReview) {
 
-      if (overviewCard) {
+      participantsReview.replaceChildren();
 
-        const review = document.createElement(
-          "div"
+      const heading = document.createElement("h3");
+      heading.textContent = "Deelnemers";
+      heading.style.marginBottom = "15px";
+
+      participantsReview.appendChild(heading);
+
+      draft.deelnemers.forEach((deelnemer, index) => {
+
+        const card = document.createElement("div");
+
+        card.style.padding = "15px";
+        card.style.marginBottom = "12px";
+        card.style.border = "1px solid #e1e9e2";
+        card.style.borderRadius = "10px";
+
+        const name = document.createElement("strong");
+
+        name.textContent =
+          `Deelnemer ${index + 1}: ` +
+          `${deelnemer.voornaam} ${deelnemer.achternaam}`;
+
+        card.appendChild(name);
+
+        const details = [
+          `Geboortedatum: ${deelnemer.geboortedatum}`,
+          `School: ${deelnemer.school || "Niet ingevuld"}`,
+          `Hoeveelste deelname: ${deelnemer.hoeveelheidKeer}`,
+          `Begeleider: ${deelnemer.neemtBegeleiderMee ? "Ja" : "Nee"}`
+        ];
+
+        details.forEach(detail => {
+
+          const paragraph = document.createElement("p");
+
+          paragraph.className = "pp-muted";
+          paragraph.style.marginTop = "6px";
+          paragraph.textContent = detail;
+
+          card.appendChild(paragraph);
+        });
+
+        participantsReview.appendChild(card);
+      });
+
+      const contact = document.createElement("p");
+
+      contact.className = "pp-muted";
+      contact.style.marginTop = "15px";
+      contact.textContent =
+        "Contactpersoon: " +
+        draft.contactpersoon.email +
+        " · " +
+        draft.contactpersoon.telefoonnummer;
+
+      participantsReview.appendChild(contact);
+    }
+
+  } else if (heeftOpgeslagenInschrijving) {
+
+    if (countElement) {
+      countElement.textContent =
+        String(savedRegistration.aantalDeelnemers);
+    }
+
+    if (distanceElement) {
+      distanceElement.textContent =
+        savedRegistration.afstandKm + " km";
+    }
+
+    if (totalElement) {
+      totalElement.textContent =
+        Number(savedRegistration.bedrag).toLocaleString(
+          "nl-NL",
+          {
+            style: "currency",
+            currency: "EUR"
+          }
         );
+    }
+  }
 
-        review.style.marginTop = "22px";
+  // ----------------------------------------
+  // BETAALPANEEL
+  // ----------------------------------------
 
-        const heading = document.createElement(
-          "strong"
-        );
+  const panel = paymentButton.closest(".pp-card");
 
-        heading.textContent =
-          "Controleer je deelnemers";
+  const notice = panel?.querySelector(".pp-notice");
+  const noteTitle = notice?.querySelector("strong");
+  const noteBody = notice?.querySelector("p");
 
-        review.appendChild(heading);
+  if (noteTitle) {
+    noteTitle.textContent = "Veilig betalen via Stripe";
+  }
 
-        const list = document.createElement(
-          "ul"
-        );
+  if (noteBody) {
+    noteBody.textContent =
+      "Je wordt doorgestuurd naar de beveiligde testbetaalomgeving van Stripe. " +
+      "Er wordt geen echt geld afgeschreven. " +
+      "Bij annulering worden je voorlopige inschrijfgegevens verwijderd.";
+  }
 
-        list.style.marginTop = "10px";
+  paymentButton.textContent = heeftOpgeslagenInschrijving
+    ? "Betaling opnieuw proberen"
+    : "Inschrijving bevestigen en betalen";
 
-        draft.deelnemers.forEach(
-          (deelnemer, index) => {
+  if (!heeftDraft && !heeftOpgeslagenInschrijving) {
 
-            const item = document.createElement(
-              "li"
-            );
+    paymentButton.disabled = true;
 
-            item.style.marginBottom = "10px";
+    if (paymentStatus) {
+      paymentStatus.textContent =
+        "Geen inschrijfgegevens gevonden. Ga eerst naar de inschrijfpagina.";
+    }
+  }
 
-            const begeleider = deelnemer
-              .neemtBegeleiderMee
-              ? "Ja"
-              : "Nee";
+  // ----------------------------------------
+  // INSCHRIJVING OPSLAAN EN STRIPE STARTEN
+  // ----------------------------------------
 
-            item.textContent =
-              "Deelnemer " + (index + 1) + ": " +
-              deelnemer.voornaam + " " +
-              deelnemer.achternaam +
-              " · Geboren: " +
-              deelnemer.geboortedatum +
-              " · Begeleider: " +
-              begeleider;
+  paymentButton.addEventListener("click", async () => {
 
-            list.appendChild(item);
+    if (paymentButton.disabled) {
+      return;
+    }
+
+    if (!heeftDraft && !heeftOpgeslagenInschrijving) {
+      return;
+    }
+
+    paymentButton.disabled = true;
+
+    if (paymentStatus) {
+      paymentStatus.textContent =
+        "We verwerken je inschrijving...";
+    }
+
+    try {
+
+      // ------------------------------------
+      // DEEL 1: INSCHRIJVING OPSLAAN
+      // ------------------------------------
+
+      if (!savedRegistration) {
+
+        const eventResponse = await fetch(
+          API_URL + "/api/Evenement",
+          {
+            cache: "no-store"
           }
         );
 
-        review.appendChild(list);
+        if (!eventResponse.ok) {
+          throw new Error(
+            "Evenementen konden niet worden opgehaald."
+          );
+        }
 
-        const contact = document.createElement(
-          "p"
+        const events = await eventResponse.json();
+
+        const openEvents = events.filter(event =>
+          event.inschrijvingGeopend === true &&
+          typeof event.datum === "string" &&
+          event.datum.startsWith("2027-")
         );
 
-        contact.className = "pp-muted";
+        if (openEvents.length !== 1) {
+          throw new Error(
+            openEvents.length === 0
+              ? "Er is geen open evenement voor 2027."
+              : "Er zijn meerdere open evenementen. De organisatie moet eerst het evenement kiezen."
+          );
+        }
 
-        contact.textContent =
-          "Contact: " +
-          draft.contactpersoon.email;
+        const body = {
+          evenementId: openEvents[0].evenementId,
+          afstandKm: draft.afstandKm,
+          aantalDeelnemers: draft.aantalDeelnemers,
+          contactpersoon: draft.contactpersoon,
+          deelnemers: draft.deelnemers
+        };
 
-        review.appendChild(contact);
+        const registrationResponse = await fetch(
+          API_URL + "/api/Inschrijving",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          }
+        );
 
-        overviewCard.appendChild(review);
+        if (!registrationResponse.ok) {
+          throw new Error(
+            "Opslaan van de inschrijving mislukt (HTTP " +
+            registrationResponse.status + ")."
+          );
+        }
+
+        const created = await registrationResponse.json();
+
+        if (!created.inschrijvingId) {
+          throw new Error(
+            "Er is geen inschrijving-ID ontvangen."
+          );
+        }
+
+        savedRegistration = {
+          inschrijvingId: created.inschrijvingId,
+          aantalDeelnemers: draft.aantalDeelnemers,
+          afstandKm: draft.afstandKm,
+          bedrag: draft.aantalDeelnemers * PRICE_PER_PERSON,
+          status: created.status
+        };
+
+        sessionStorage.setItem(
+          PAYMENT_REGISTRATION_KEY,
+          JSON.stringify(savedRegistration)
+        );
+
+        // De draft blijft tijdelijk bestaan.
+        // Daardoor kan het deelnemersoverzicht behouden blijven
+        // als het starten van Stripe een keer mislukt.
       }
-    }
 
-
-    // ========================================
-    // 15. CONTROLEPAGINA AANPASSEN
-    // ========================================
-
-    const panel = paymentButton.closest(
-      ".pp-card"
-    );
-
-    const notice = panel?.querySelector(
-      ".pp-notice"
-    );
-
-    const panelTitle = panel?.querySelector(
-      "h2"
-    );
-
-    const noteTitle = notice?.querySelector(
-      "strong"
-    );
-
-    const noteBody = notice?.querySelector(
-      "p"
-    );
-
-    if (panelTitle) {
-      panelTitle.textContent =
-        "Inschrijving bevestigen";
-    }
-
-    if (noteTitle) {
-      noteTitle.textContent =
-        "Geen online betaling";
-    }
-
-    if (noteBody) {
-      noteBody.textContent =
-        "Na bevestiging slaan we deze " +
-        "testinschrijving op in PostgreSQL. " +
-        "Er wordt geen geld afgeschreven.";
-    }
-
-    paymentButton.textContent =
-      "Inschrijving bevestigen";
-
-    if (
-      !draft ||
-      !Array.isArray(draft.deelnemers) ||
-      draft.deelnemers.length === 0
-    ) {
-
-      paymentButton.disabled = true;
+      // ------------------------------------
+      // DEEL 2: STRIPE CHECKOUT STARTEN
+      // ------------------------------------
 
       if (paymentStatus) {
-
         paymentStatus.textContent =
-          "Geen inschrijfgegevens gevonden. " +
-          "Ga eerst naar de inschrijfpagina.";
+          "Inschrijving opgeslagen. We openen nu Stripe...";
       }
+
+      const paymentResponse = await fetch(
+        API_URL + "/api/Betaling/stripe-checkout",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            inschrijvingId: savedRegistration.inschrijvingId
+          })
+        }
+      );
+
+      if (!paymentResponse.ok) {
+
+        const errorText = await paymentResponse.text();
+
+        throw new Error(
+          "Stripe Checkout kon niet worden gestart (HTTP " +
+          paymentResponse.status + "). " +
+          errorText
+        );
+      }
+
+      const paymentResult = await paymentResponse.json();
+
+      if (!paymentResult.checkoutUrl || !paymentResult.sessionId) {
+        throw new Error(
+          "Stripe heeft geen geldige betaalsessie teruggegeven."
+        );
+      }
+
+      // Het sessienummer bewaren.
+      // De annuleringspagina heeft dit nodig om de juiste
+      // voorlopige inschrijving te kunnen verwijderen.
+      sessionStorage.setItem(
+        PAYMENT_SESSION_KEY,
+        paymentResult.sessionId
+      );
+
+      // Bezoeker doorsturen naar Stripe.
+      window.location.assign(
+        paymentResult.checkoutUrl
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Stripe Checkout starten mislukt:",
+        error
+      );
+
+      if (paymentStatus) {
+        paymentStatus.textContent = error.message;
+      }
+
+      paymentButton.textContent = savedRegistration
+        ? "Betaling opnieuw proberen"
+        : "Opnieuw proberen";
+
+      paymentButton.disabled = false;
     }
-
-
-    // ========================================
-    // 16. INSCHRIJVING OPSLAAN
-    // ========================================
-
-    paymentButton.addEventListener(
-      "click",
-      async () => {
-
-        if (
-          !draft ||
-          paymentButton.disabled
-        ) {
-          return;
-        }
-
-        paymentButton.disabled = true;
-
-        if (paymentStatus) {
-          paymentStatus.textContent =
-            "Inschrijving controleren...";
-        }
-
-        try {
-
-          // Open evenement ophalen.
-          const eventResponse = await fetch(
-            API_URL + "/api/Evenement",
-            {
-              cache: "no-store"
-            }
-          );
-
-          if (!eventResponse.ok) {
-            throw new Error(
-              "Evenementen konden niet worden opgehaald."
-            );
-          }
-
-          const events = await eventResponse.json();
-
-          const openEvents = events.filter(
-            event => {
-
-              return (
-                event.inschrijvingGeopend === true &&
-                typeof event.datum === "string" &&
-                event.datum.startsWith("2027-")
-              );
-            }
-          );
-
-          if (openEvents.length !== 1) {
-
-            throw new Error(
-              openEvents.length === 0
-                ? "Er is geen open evenement voor 2027."
-                : "Er zijn meerdere open evenementen. " +
-                  "De organisatie moet eerst het evenement kiezen."
-            );
-          }
-
-          // Inclusief begeleiderskeuze.
-          const body = {
-
-            evenementId:
-              openEvents[0].evenementId,
-
-            afstandKm:
-              draft.afstandKm,
-
-            aantalDeelnemers:
-              draft.aantalDeelnemers,
-
-            contactpersoon:
-              draft.contactpersoon,
-
-            deelnemers:
-              draft.deelnemers
-          };
-
-          const response = await fetch(
-            API_URL + "/api/Inschrijving",
-            {
-              method: "POST",
-
-              headers: {
-                "Content-Type": "application/json"
-              },
-
-              body: JSON.stringify(body)
-            }
-          );
-
-          if (!response.ok) {
-
-            throw new Error(
-              "Opslaan mislukt (HTTP " +
-              response.status +
-              "). Probeer het opnieuw."
-            );
-          }
-
-          const created = await response.json();
-
-          sessionStorage.removeItem(
-            REGISTRATION_KEY
-          );
-
-          draft = null;
-
-          if (paymentStatus) {
-            paymentStatus.textContent =
-              "Inschrijving #" +
-              created.inschrijvingId +
-              " is opgeslagen! Status: " +
-              created.status +
-              ". Er is nog niet betaald.";
-          }
-
-          paymentButton.textContent =
-            "Inschrijving opgeslagen";
-
-        } catch (error) {
-
-          console.error(error);
-
-          if (paymentStatus) {
-            paymentStatus.textContent =
-              error.message;
-          }
-
-          paymentButton.disabled = false;
-        }
-      }
-    );
-  }
+  });
+}
 
 });

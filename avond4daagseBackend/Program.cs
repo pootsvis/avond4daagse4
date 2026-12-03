@@ -5,8 +5,20 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Avond4DaagseBackend.Models;
 using Avond4DaagseBackend.Services;
+using Avond4DaagseBackend.Interfaces;
+using Stripe;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Stripe configureren
+var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
+
+if (string.IsNullOrWhiteSpace(stripeSecretKey))
+{
+    throw new InvalidOperationException("Stripe Secret Key ontbreekt.");
+}
+
+StripeConfiguration.ApiKey = stripeSecretKey;
 
 // DATABASE
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -44,6 +56,9 @@ builder.Services.AddScoped<IRouteService, RouteService>();
 builder.Services.AddScoped<ISponsorService, SponsorService>();
 builder.Services.AddScoped<IInschrijvingService, InschrijvingService>();
 builder.Services.AddScoped<ITransactieService, TransactieService>();
+
+builder.Services.AddScoped<IBetalingService, BetalingService>();
+
 builder.Services.AddScoped<IContactvraagService, ContactvraagService>();
 builder.Services.AddScoped<IGebruikerService, GebruikerService>();
 builder.Services.AddScoped<IRolService, RolService>();

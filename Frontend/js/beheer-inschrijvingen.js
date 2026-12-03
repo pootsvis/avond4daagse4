@@ -217,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 description.textContent =
                     "Deze pagina toont echte inschrijvingen " +
-                    "met deelnemers, school/groep, afstand " +
+                    "met deelnemers, school, afstand " +
                     "en status. Oudere testinschrijvingen " +
                     "kunnen nog ontbrekende gegevens hebben. " +
                     "Betalingen zijn nog niet gekoppeld.";
@@ -232,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (headers.length >= 9) {
 
             headers[2].textContent = "Deelnemer(s)";
-            headers[3].textContent = "School / groep";
+            headers[3].textContent = "School";
             headers[4].textContent = "Aantal";
             headers[5].textContent = "Afstand";
         }
@@ -245,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (detailLabels.length >= 7) {
 
             detailLabels[1].textContent = "Deelnemer(s)";
-            detailLabels[2].textContent = "School / groep";
+            detailLabels[2].textContent = "School";
             detailLabels[3].textContent = "Aantal deelnemers";
             detailLabels[4].textContent = "Afstand";
         }
@@ -957,7 +957,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const columns = [
             "Inschrijfnummer",
             "Deelnemers",
-            "School / groep",
+            "School",
             "Aantal",
             "Afstand",
             "Status",

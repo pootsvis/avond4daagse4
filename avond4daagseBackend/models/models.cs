@@ -200,6 +200,7 @@ public class Transactie
     public Inschrijving? Inschrijving { get; set; }
 
     public Betaling? Betaling { get; set; }
+    public string? StripeCheckoutSessionId { get; set; }
 }
 
 public class Betaling

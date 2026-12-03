@@ -110,7 +110,7 @@ public class InschrijvingService(ApplicationDbContext context)
 
                     Deelname = new Deelname
                     {
-                        School = p.SchoolOfGroep,
+                        School = p.School,
 
                         Groep = string.Empty,
 

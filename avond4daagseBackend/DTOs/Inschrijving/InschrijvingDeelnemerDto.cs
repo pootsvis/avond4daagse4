@@ -14,7 +14,7 @@ public class InschrijvingDeelnemerDto
     public string Achternaam { get; set; } = string.Empty;
 
     [StringLength(100)]
-    public string SchoolOfGroep { get; set; } = string.Empty;
+    public string School { get; set; } = string.Empty;
 
     public DateOnly Geboortedatum { get; set; }
 
