@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("avond4daagseBackend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9aa65750682a049dd3bf04fd97a8d96cb4a38157")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6739e761cd49d36218bccfc82635bc7f3fb30c18")]
 [assembly: System.Reflection.AssemblyProductAttribute("avond4daagseBackend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("avond4daagseBackend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
