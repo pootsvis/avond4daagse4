@@ -1974,3 +1974,164 @@ button:focus-visible {
         width: 100%;
     }
 }
+
+
+/* =====================================
+   BETAALPAGINA'S - SUCCES EN GEANNULEERD
+===================================== */
+
+.pp-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f4f5f3;
+}
+
+.pp-page main {
+    flex: 1;
+}
+
+.pp-shell {
+    width: calc(100% - 48px);
+    max-width: 1084px;
+    margin: 0 auto;
+}
+
+.pp-hero--payment {
+    background: linear-gradient(115deg, #263f36 0%, #456b59 100%);
+    padding: 75px 0;
+    color: white;
+}
+
+.pp-eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #d7e6dc;
+    margin-bottom: 18px;
+}
+
+.pp-title {
+    max-width: 750px;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 18px;
+}
+
+.pp-lead {
+    max-width: 650px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #e5eee8;
+}
+
+.pp-section {
+    padding: 55px 0 70px;
+}
+
+.pp-card {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 38px;
+    background: white;
+    border: 1px solid #deded9;
+    border-radius: 8px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.pp-chip {
+    display: inline-block;
+    padding: 7px 13px;
+    margin-bottom: 20px;
+    border-radius: 30px;
+    background: #e6eee8;
+    color: #315b43;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pp-card h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.pp-muted {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+}
+
+.pp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+
+.pp-btn--dark {
+    background: #263f36;
+    color: white;
+}
+
+.pp-btn--dark:hover {
+    background: #456b59;
+}
+
+.pp-footer {
+    padding: 25px 0;
+    background: #263f36;
+    color: white;
+}
+
+.pp-footer-inner p {
+    margin-top: 5px;
+    color: #d7e6dc;
+    font-size: 13px;
+}
+
+/* Mobiel */
+@media (max-width: 600px) {
+    .pp-shell {
+        width: calc(100% - 36px);
+    }
+
+    .pp-hero--payment {
+        padding: 50px 0;
+    }
+
+    .pp-title {
+        font-size: 30px;
+    }
+
+    .pp-lead {
+        font-size: 15px;
+    }
+
+    .pp-section {
+        padding: 35px 0 45px;
+    }
+
+    .pp-card {
+        padding: 24px;
+    }
+
+    .pp-card h2 {
+        font-size: 21px;
+    }
+
+    .pp-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
