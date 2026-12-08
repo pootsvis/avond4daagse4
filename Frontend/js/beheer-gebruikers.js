@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     // NIEUW: de rol Docent hoort niet bij de organisatie, maar moet wel in de lijst staan
-    const DOCENT_ROL = "Docent";
+    const DOCENT_ROL = "docent";
 
     const SELECTEERBARE_ROLLEN = [
         ...ORGANISATIE_ROLLEN,
