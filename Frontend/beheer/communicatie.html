@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Communicatie met deelnemers van de Avond4daagse.">
+
+    <title>Communicatie | Avond4daagse Beheer</title>
+
+    <link rel="stylesheet" href="../css/beheer.css">
+    <link rel="stylesheet" href="../css/beheer-polish.css">
+    <link rel="stylesheet" href="../css/beheer-communicatie.css">
+
+    <script src="../js/beheer-ui.js" defer></script>
+    <script src="../js/beheer-communicatie.js" defer></script>
+</head>
+
+<body class="bm-page bc-page">
+
+<div class="bm-layout">
+
+    <aside class="bm-sidebar" id="bmSidebar">
+
+        <a href="dashboard.html" class="bm-brand">
+            <span class="bm-brand-symbol" aria-hidden="true">4</span>
+            <span>
+                <strong>AVOND4DAAGSE</strong>
+                <small>BEHEEROMGEVING 2027</small>
+            </span>
+        </a>
+
+        <div class="bm-sidebar-content">
+
+            <p class="bm-nav-label">OVERZICHT</p>
+
+            <nav class="bm-navigation"
+                 aria-label="Beheernavigatie">
+
+                <a href="dashboard.html">
+                    <span class="bm-nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <a href="evenementen.html">
+                    <span class="bm-nav-icon">▣</span>
+                    Evenementen
+                </a>
+
+                <a href="inschrijvingen.html">
+                    <span class="bm-nav-icon">◎</span>
+                    Inschrijvingen
+                </a>
+
+                <a href="routebeheer.html">
+                    <span class="bm-nav-icon">◇</span>
+                    Routebeheer
+                </a>
+
+                <a href="vrijwilligers.html">
+                    <span class="bm-nav-icon">♧</span>
+                    Vrijwilligers &amp; inzet
+                </a>
+
+                <a href="mijn-beschikbaarheid.html">
+                    <span class="bm-nav-icon">◷</span>
+                    Mijn beschikbaarheid
+                </a>
+
+                <a href="draaiboek.html">
+                    <span class="bm-nav-icon">☷</span>
+                    Draaiboek
+                </a>
+
+                <a href="communicatie.html"
+                   class="bm-nav-active"
+                   aria-current="page">
+                    <span class="bm-nav-icon">✉</span>
+                    Communicatie
+                </a>
+
+                <a href="financien.html">
+                    <span class="bm-nav-icon">€</span>
+                    Financiën
+                </a>
+
+                <a href="contactvragen.html">
+                    <span class="bm-nav-icon">✉</span>
+                    Contactvragen
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="bm-sidebar-footer">
+
+            <div class="bm-account">
+                <span class="bm-account-avatar">B</span>
+                <span>
+                    <strong>Beheeromgeving</strong>
+                    <small>Account laden...</small>
+                </span>
+            </div>
+
+            <a href="login.html" class="bm-sidebar-exit">
+                Terug naar inloggen ↗
+            </a>
+
+        </div>
+    </aside>
+
+    <div class="bm-main-area">
+
+        <header class="bm-topbar">
+
+            <div class="bm-topbar-left">
+
+                <button type="button"
+                        class="bm-menu-button"
+                        id="bmMenuButton"
+                        aria-controls="bmSidebar"
+                        aria-expanded="false">
+                    ☰ Menu
+                </button>
+
+                <div class="bm-breadcrumb">
+                    <span>Beheeromgeving</span>
+                    <span>/</span>
+                    <strong>Communicatie</strong>
+                </div>
+
+            </div>
+
+            <a href="../../index.html"
+               class="bm-website-link">
+                Bekijk publieke website ↗
+            </a>
+
+        </header>
+
+        <main class="bm-content">
+
+            <section class="bc-heading">
+                <div>
+                    <p class="bm-eyebrow">
+                        DEELNEMERSBEHEER
+                    </p>
+
+                    <h1>Communicatie</h1>
+
+                    <p>
+                        Bereik deelnemers en contactpersonen
+                        vanuit één centrale omgeving.
+                    </p>
+                </div>
+            </section>
+
+            <section class="bc-hero">
+
+                <div>
+                    <span class="bc-hero-label">
+                        DEELNEMERSCOMMUNICATIE
+                    </span>
+
+                    <h2>Iedereen goed geïnformeerd.</h2>
+
+                    <p>
+                        Verstuur praktische informatie,
+                        belangrijke updates en herinneringen
+                        naar geselecteerde contactpersonen.
+                    </p>
+                </div>
+
+                <div class="bc-hero-icon" aria-hidden="true">
+                    ✉
+                </div>
+
+            </section>
+
+            <section class="bc-stats"
+                     aria-label="Communicatiestatistieken">
+
+                <article class="bc-stat">
+                    <span>Contactpersonen</span>
+                    <strong id="bcTotal">—</strong>
+                    <small>Beschikbare ontvangers</small>
+                </article>
+
+                <article class="bc-stat">
+                    <span>Geselecteerd</span>
+                    <strong id="bcSelected">0</strong>
+                    <small>Ontvangers van dit bericht</small>
+                </article>
+
+                <article class="bc-stat">
+                    <span>Verzonden</span>
+                    <strong id="bcSent">—</strong>
+                    <small>Succesvol verzonden e-mails</small>
+                </article>
+
+                <article class="bc-stat">
+                    <span>Mislukt</span>
+                    <strong id="bcFailed">—</strong>
+                    <small>Niet verzonden e-mails</small>
+                </article>
+
+            </section>
+
+            <div class="bc-grid">
+
+                <section class="bc-panel">
+
+                    <div class="bc-panel-header">
+                        <div>
+                            <h2>Ontvangers</h2>
+                            <p>
+                                Selecteer wie het bericht ontvangt.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bc-filters">
+
+                        <div class="bc-field bc-full">
+                            <label for="bcSearch">Zoeken</label>
+                            <input type="search"
+                                   id="bcSearch"
+                                   placeholder="Naam of e-mailadres">
+                        </div>
+
+                        <div class="bc-field">
+                            <label for="bcSchool">School</label>
+                            <select id="bcSchool">
+                                <option value="">Alle scholen</option>
+                            </select>
+                        </div>
+
+                        <div class="bc-field">
+                            <label for="bcDistance">Afstand</label>
+                            <select id="bcDistance">
+                                <option value="">Alle afstanden</option>
+                                <option value="5 km">5 km</option>
+                                <option value="10 km">10 km</option>
+                            </select>
+                        </div>
+
+                        <div class="bc-field bc-full">
+                            <label for="bcStatus">Inschrijfstatus</label>
+                            <select id="bcStatus">
+                                <option value="">Alle statussen</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="bc-selection">
+
+                        <label>
+                            <input type="checkbox"
+                                   id="bcSelectAll"
+                                   disabled>
+                            Selecteer alle zichtbare ontvangers
+                        </label>
+
+                        <button type="button"
+                                id="bcClearSelection"
+                                class="bc-button bc-secondary"
+                                disabled>
+                            Deselecteren
+                        </button>
+
+                    </div>
+
+                    <div id="bcRecipientList"
+                         class="bc-recipient-list">
+
+                        <p class="bc-empty">
+                            Ontvangers zijn nog niet geladen.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <section class="bc-panel">
+
+                    <div class="bc-panel-header">
+                        <div>
+                            <h2>Nieuw bericht</h2>
+                            <p>Stel je e-mail samen.</p>
+                        </div>
+                    </div>
+
+                    <form id="bcMessageForm">
+
+                        <div class="bc-field">
+
+                            <label for="bcSubject">
+                                Onderwerp
+                            </label>
+
+                            <input type="text"
+                                   id="bcSubject"
+                                   maxlength="150"
+                                   placeholder="Onderwerp van de e-mail"
+                                   required>
+
+                        </div>
+
+                        <div class="bc-field">
+
+                            <label for="bcMessage">
+                                Bericht
+                            </label>
+
+                            <textarea id="bcMessage"
+                                      rows="12"
+                                      maxlength="10000"
+                                      placeholder="Schrijf hier je bericht..."
+                                      required></textarea>
+
+                        </div>
+
+                        <div class="bc-privacy">
+                            Ontvangers krijgen ieder een individuele
+                            e-mail. Hun e-mailadressen zijn niet
+                            zichtbaar voor andere ontvangers.
+                        </div>
+
+                        <div class="bc-actions">
+
+                            <button type="button"
+                                    id="bcPreview"
+                                    class="bc-button bc-secondary"
+                                    disabled>
+                                Voorbeeld bekijken
+                            </button>
+
+                            <button type="submit"
+                                    id="bcSend"
+                                    class="bc-button bc-primary"
+                                    disabled>
+                                Bericht versturen
+                            </button>
+
+                        </div>
+
+                        <p id="bcFeedback"
+                           role="status"
+                           aria-live="polite"></p>
+
+                    </form>
+
+                </section>
+
+            </div>
+
+            <section class="bc-panel bc-history">
+
+                <div class="bc-panel-header">
+                    <div>
+                        <h2>Verzendgeschiedenis</h2>
+                        <p>
+                            Bekijk eerder verstuurde berichten
+                            en hun verzendstatus.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bc-table-wrapper">
+
+                    <table class="bc-table">
+
+                        <thead>
+                            <tr>
+                                <th>Datum</th>
+                                <th>Onderwerp</th>
+                                <th>Ontvangers</th>
+                                <th>Verzonden</th>
+                                <th>Mislukt</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="bcHistoryBody">
+                            <tr>
+                                <td colspan="6"
+                                    class="bc-empty">
+                                    Verzendgeschiedenis is nog niet geladen.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<dialog id="bcPreviewDialog"
+        class="bc-dialog"
+        aria-labelledby="bcPreviewTitle">
+
+    <h2 id="bcPreviewTitle">Voorbeeld van je e-mail</h2>
+
+    <p id="bcPreviewRecipients"></p>
+
+    <h3 id="bcPreviewSubject"></h3>
+
+    <div id="bcPreviewMessage"></div>
+
+    <div class="bc-actions">
+        <button type="button"
+                id="bcClosePreview"
+                class="bc-button bc-secondary">
+            Sluiten
+        </button>
+    </div>
+
+</dialog>
+
+<div id="bmBackdrop"
+     class="bm-backdrop"
+     hidden></div>
+
+</body>
+</html>
