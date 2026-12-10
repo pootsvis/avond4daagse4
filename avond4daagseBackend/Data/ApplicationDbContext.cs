@@ -48,7 +48,7 @@ public class ApplicationDbContext : DbContext
             new Rol { RolId = 5, Naam = "Voorzitter" },
             new Rol { RolId = 6, Naam = "gebruiker" },
             new Rol { RolId = 7, Naam = "Beheerder" },
-            new Rol { RolId = 8, Naam = "docent" }
+            new Rol { RolId = 8, Naam = "Docent" }
         );
         
         // Primaire sleutels die niet via de naamconventie gevonden worden

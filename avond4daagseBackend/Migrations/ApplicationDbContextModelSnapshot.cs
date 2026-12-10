@@ -508,7 +508,7 @@ namespace avond4daagseBackend.Migrations
                         new
                         {
                             RolId = 8,
-                            Naam = "docent"
+                            Naam = "Docent"
                         });
                 });
 

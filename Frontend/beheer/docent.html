@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mijn leerlingen | Avond4daagse</title>
+
+    <link rel="stylesheet"
+          href="../css/beheer.css">
+
+    <link rel="stylesheet"
+          href="../css/beheer-polish.css">
+
+    <link rel="stylesheet"
+          href="../css/beheer-gebruikers.css">
+
+    <script src="../js/beheer-ui.js" defer></script>
+
+    <script src="../js/docent.js" defer></script>
+
+</head>
+
+<body class="bm-page">
+
+<div class="bm-layout">
+
+    <aside class="bm-sidebar" id="bmSidebar">
+
+        <a href="docent.html" class="bm-brand">
+
+            <span class="bm-brand-symbol">4</span>
+
+            <span>
+                <strong>AVOND4DAAGSE</strong>
+                <small>DOCENTENOMGEVING 2027</small>
+            </span>
+
+        </a>
+
+        <div class="bm-sidebar-content">
+
+            <p class="bm-nav-label">OVERZICHT</p>
+
+            <nav class="bm-navigation">
+
+                <a href="docent.html"
+                   class="bm-nav-active">
+
+                    <span class="bm-nav-icon">♙</span>
+                    Mijn leerlingen
+
+                </a>
+
+            </nav>
+
+        </div>
+
+        <div class="bm-sidebar-footer">
+
+            <div class="bm-account">
+
+                <span class="bm-account-avatar">D</span>
+
+                <span>
+                    <strong>Docent</strong>
+                    <small>Account laden...</small>
+                </span>
+
+            </div>
+
+            <a href="login.html"
+               class="bm-sidebar-exit">
+
+                Uitloggen
+
+            </a>
+
+        </div>
+
+    </aside>
+
+    <div class="bm-main-area">
+
+        <header class="bm-topbar">
+
+            <div class="bm-topbar-left">
+
+                <button type="button"
+                        id="bmMenuButton"
+                        class="bm-menu-button">
+
+                    ☰ Menu
+
+                </button>
+
+                <div class="bm-breadcrumb">
+                    Docentenomgeving / Mijn leerlingen
+                </div>
+
+            </div>
+
+            <a href="../../index.html"
+               class="bm-website-link">
+
+                Bekijk publieke website ↗
+
+            </a>
+
+        </header>
+
+        <main class="bm-content">
+
+            <section class="bm-welcome">
+
+                <div>
+
+                    <p class="bm-eyebrow">
+                        DOCENTEN · EDITIE 2027
+                    </p>
+
+                    <h1>Mijn leerlingen</h1>
+
+                    <p>
+                        Overzicht van de leerlingen van jouw school
+                        die zijn ingeschreven voor de Avond4daagse.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section class="bg-stats">
+
+                <article class="bm-stat-card">
+
+                    <span>Leerlingen</span>
+                    <strong id="dcLeerlingen">—</strong>
+
+                </article>
+
+                <article class="bm-stat-card">
+
+                    <span>Inschrijvingen</span>
+                    <strong id="dcInschrijvingen">—</strong>
+
+                </article>
+
+                <article class="bm-stat-card">
+
+                    <span>Betaald</span>
+                    <strong id="dcBetaald">—</strong>
+
+                </article>
+
+            </section>
+
+            <section class="bm-panel bg-panel">
+
+                <h2>Ingeschreven leerlingen</h2>
+
+                <div class="bg-toolbar">
+
+                    <input type="search"
+                           id="dcSearch"
+                           placeholder="Zoek op naam of groep">
+
+                    <button type="button"
+                            id="dcRefresh"
+                            class="bg-button bg-secondary">
+
+                        Vernieuwen
+
+                    </button>
+
+                </div>
+
+                <div class="bm-table-scroll">
+
+                    <table class="bm-table">
+
+                        <thead>
+                            <tr>
+                                <th>Naam</th>
+                                <th>Groep</th>
+                                <th>Geboortejaar</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="dcLeerlingenBody">
+                            <tr>
+                                <td colspan="3">
+                                    Leerlingen laden...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="bm-panel bg-panel">
+
+                <h2>Inschrijvingen van mijn school</h2>
+
+                <div class="bm-table-scroll">
+
+                    <table class="bm-table">
+
+                        <thead>
+                            <tr>
+                                <th>Nummer</th>
+                                <th>Datum</th>
+                                <th>Status</th>
+                                <th>Afstand</th>
+                                <th>Leerlingen van mijn school</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="dcInschrijvingenBody">
+                            <tr>
+                                <td colspan="5">
+                                    Inschrijvingen laden...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <p id="dcFeedback"
+               class="bg-feedback"
+               role="status"
+               aria-live="polite">
+            </p>
+
+            <footer class="bm-content-footer">
+
+                Avond4daagse 2027 · Docentenomgeving
+
+            </footer>
+
+        </main>
+
+    </div>
+
+</div>
+
+<div id="bmBackdrop"
+     class="bm-backdrop"
+     hidden>
+</div>
+
+</body>
+</html>
