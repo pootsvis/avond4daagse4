@@ -541,7 +541,7 @@ const PRICE_PER_PERSON = 8.50;
             '[name="achternaam[]"]'
           ).value.trim();
 
-          const schoolOfGroep = fieldset.querySelector(
+          const school = fieldset.querySelector(
             '[name="school[]"]'
           ).value.trim();
 
@@ -562,7 +562,7 @@ const PRICE_PER_PERSON = 8.50;
           return {
             voornaam,
             achternaam,
-            schoolOfGroep,
+            school,
             geboortedatum,
             hoeveelheidKeer,
             neemtBegeleiderMee:
