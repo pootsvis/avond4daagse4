@@ -147,7 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             row.append(
                 create("td", volledigeNaam(l)),
-                create("td", l.groep || "—"),
                 create("td", l.geboortejaar)
             );
 
