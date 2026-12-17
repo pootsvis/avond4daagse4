@@ -68,6 +68,7 @@ builder.Services.AddScoped<IVrijwilligerService, VrijwilligerService>();
 builder.Services.AddScoped<ITaakToewijzingService, TaakToewijzingService>();
 builder.Services.AddScoped<IPasswordHasher<Gebruiker>, PasswordHasher<Gebruiker>>();
 builder.Services.AddScoped<IDeelnemerService, DeelnemerService>();
+builder.Services.AddScoped<IDocentService, DocentService>();
 
 // EMAIL SERVICE
 builder.Services.AddScoped<EmailService>();
