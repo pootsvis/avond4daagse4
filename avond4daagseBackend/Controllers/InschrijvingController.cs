@@ -14,6 +14,7 @@ namespace Avond4DaagseBackend.Controllers;
 public class InschrijvingController(
     IInschrijvingService inschrijvingService,
     EmailService emailService,
+    IConfiguration configuration,
     ILogger<InschrijvingController> logger
 ) : ControllerBase
 {
@@ -148,6 +149,28 @@ public class InschrijvingController(
                     inschrijving.InschrijvingId,
                     ex.GetType().Name
                 );
+            }
+
+            // Iedere begeleider krijgt een eigen bevestigingslink.
+            string frontend = (configuration["Frontend:BaseUrl"] ?? "http://localhost:5500").TrimEnd('/');
+            foreach (var deelnemer in inschrijving.Deelnemers)
+            {
+                var begeleider = deelnemer.Begeleider;
+                if (begeleider == null) continue;
+                try
+                {
+                    string link = $"{frontend}/begeleider-bevestigen.html?token={begeleider.BevestigingToken}";
+                    await emailService.VerstuurAsync(begeleider.Email,
+                        "Avond4daagse - bevestig je begeleiding",
+                        $"Beste {begeleider.Naam},\n\nJe bent opgegeven als begeleider van " +
+                        $"{deelnemer.Persoon?.Voornaam} {deelnemer.Persoon?.Achternaam}.\n" +
+                        $"Bevestig of weiger via deze link:\n{link}\n\nTeam Avond4daagse");
+                }
+                catch (Exception ex)
+                {
+                    logger.LogWarning("Begeleidersmail voor inschrijving {Id} mislukt: {Type}",
+                        inschrijving.InschrijvingId, ex.GetType().Name);
+                }
             }
 
             return CreatedAtAction(

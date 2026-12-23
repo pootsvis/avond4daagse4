@@ -24,4 +24,6 @@ public class InschrijvingDeelnemerDto
     // Geeft aan of deze deelnemer
     // met een begeleider meeloopt.
     public bool NeemtBegeleiderMee { get; set; }
+    public string? BegeleiderNaam { get; set; }
+    public string? BegeleiderEmail { get; set; }
 }

@@ -105,6 +105,8 @@ public class Deelnemer
     // Nullable zodat bestaande deelnemers blijven werken.
     public int? InschrijvingId { get; set; }
     public Inschrijving? Inschrijving { get; set; }
+
+    public Begeleider? Begeleider { get; set; }
 }
 
 public class Deelname
@@ -323,4 +325,16 @@ public class Taaktoewijzing
 
     public int TaakId { get; set; }
     public Draaiboektaak Draaiboektaak { get; set; } = null!;
+}
+
+// Eén begeleider per deelnemer. Oude deelnemers kunnen zonder begeleider blijven.
+public class Begeleider
+{
+    public int BegeleiderId { get; set; }
+    public int DeelnemerId { get; set; }
+    public Deelnemer Deelnemer { get; set; } = null!;
+    public string Naam { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Status { get; set; } = "In afwachting";
+    public string BevestigingToken { get; set; } = string.Empty;
 }

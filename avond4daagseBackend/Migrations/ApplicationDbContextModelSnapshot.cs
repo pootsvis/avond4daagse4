@@ -22,6 +22,44 @@ namespace avond4daagseBackend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Avond4DaagseBackend.Models.Begeleider", b =>
+                {
+                    b.Property<int>("BegeleiderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("BegeleiderId"));
+
+                    b.Property<string>("BevestigingToken")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("DeelnemerId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Naam")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("BegeleiderId");
+
+                    b.HasIndex("BevestigingToken")
+                        .IsUnique();
+
+                    b.HasIndex("DeelnemerId")
+                        .IsUnique();
+
+                    b.ToTable("Begeleiders");
+                });
+
             modelBuilder.Entity("Avond4DaagseBackend.Models.Betaling", b =>
                 {
                     b.Property<int>("BetalingId")
@@ -704,6 +742,17 @@ namespace avond4daagseBackend.Migrations
                     b.ToTable("Vrijwilligers");
                 });
 
+            modelBuilder.Entity("Avond4DaagseBackend.Models.Begeleider", b =>
+                {
+                    b.HasOne("Avond4DaagseBackend.Models.Deelnemer", "Deelnemer")
+                        .WithOne("Begeleider")
+                        .HasForeignKey("Avond4DaagseBackend.Models.Begeleider", "DeelnemerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Deelnemer");
+                });
+
             modelBuilder.Entity("Avond4DaagseBackend.Models.Betaling", b =>
                 {
                     b.HasOne("Avond4DaagseBackend.Models.Transactie", "Transactie")
@@ -936,6 +985,11 @@ namespace avond4daagseBackend.Migrations
             modelBuilder.Entity("Avond4DaagseBackend.Models.Deelname", b =>
                 {
                     b.Navigation("Deelnemers");
+                });
+
+            modelBuilder.Entity("Avond4DaagseBackend.Models.Deelnemer", b =>
+                {
+                    b.Navigation("Begeleider");
                 });
 
             modelBuilder.Entity("Avond4DaagseBackend.Models.Draaiboektaak", b =>

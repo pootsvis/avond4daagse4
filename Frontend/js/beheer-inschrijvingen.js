@@ -102,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
             geboortedatum:
                 d.deelname?.geboortedatum || "",
 
+            begeleider: d.begeleider || null,
             keer:
                 d.deelname?.hoeveelheidKeer ?? null
         }));
@@ -224,32 +225,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // Bestaande tabel behouden.
-        const headers = document.querySelectorAll(
-            ".bi-table thead th"
-        );
-
-        if (headers.length >= 9) {
-
-            headers[2].textContent = "Deelnemer(s)";
-            headers[3].textContent = "School / groep";
-            headers[4].textContent = "Aantal";
-            headers[5].textContent = "Afstand";
-        }
-
-        // Detailvenster aanpassen.
-        const detailLabels = document.querySelectorAll(
-            ".bi-details dt"
-        );
-
-        if (detailLabels.length >= 7) {
-
-            detailLabels[1].textContent = "Deelnemer(s)";
-            detailLabels[2].textContent = "School / groep";
-            detailLabels[3].textContent = "Aantal deelnemers";
-            detailLabels[4].textContent = "Afstand";
-        }
-
         // Afstandsfilter activeren.
         distanceFilter.disabled = false;
 
@@ -348,7 +323,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.telefoon,
                 item.aantal,
                 item.status,
-                item.evenementId
+                item.evenementId,
+                ...item.deelnemers.flatMap(d => [d.begeleider?.naam, d.begeleider?.email, d.begeleider?.status])
             ]
                 .join(" ")
                 .toLocaleLowerCase("nl-NL");
@@ -433,7 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 8. INSCHRIJVINGSRIJ MAKEN
     // ======================================
 
-    function createRow(item) {
+    function createRow(item, deelnemer) {
 
         const row = document.createElement("tr");
 
@@ -467,12 +443,17 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         row.appendChild(
-            createCell(item.naam, "bi-name")
+            createCell(deelnemer.naam, "bi-name")
         );
 
         row.appendChild(
-            createCell(item.school)
+            createCell(deelnemer.school || "—")
         );
+
+        row.appendChild(createCell(deelnemer.begeleider?.naam || "Geen"));
+        row.appendChild(createCell(deelnemer.begeleider?.email || "—"));
+        row.appendChild(createCell(deelnemer.begeleider?.status || "—"));
+        row.appendChild(createCell(item.email));
 
         row.appendChild(
             createCell(item.aantal)
@@ -597,7 +578,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "bi-no-results"
             );
 
-            cell.colSpan = 9;
+            cell.colSpan = 13;
 
             row.appendChild(cell);
             tableBody.appendChild(row);
@@ -606,9 +587,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             currentPageRows.forEach(item => {
 
-                tableBody.appendChild(
-                    createRow(item)
-                );
+                item.deelnemers.forEach(deelnemer => {
+                    tableBody.appendChild(createRow(item, deelnemer));
+                });
             });
         }
 
@@ -741,6 +722,9 @@ document.addEventListener("DOMContentLoaded", () => {
             selected.delete(id);
         }
 
+        tableBody.querySelectorAll(".bi-row-select").forEach(box => {
+            box.checked = selected.has(Number(box.dataset.id));
+        });
         updateSelectionUI();
     });
 
@@ -876,24 +860,34 @@ document.addEventListener("DOMContentLoaded", () => {
         $("biDetailNumber").textContent =
             item.nummer;
 
-        $("biDetailName").textContent =
-            item.naam;
+        $("biDetailName").textContent = item.deelnemers
+            .map(d => d.naam || "Naam onbekend").join("\n") || "—";
+        $("biDetailSchool").textContent = item.deelnemers
+            .map(d => (d.naam || "Deelnemer") + ": " + (d.school || "—"))
+            .join("\n") || "—";
+        $("biDetailGroup").textContent = item.aantal;
+        $("biDetailKeer").style.whiteSpace = "pre-line";
 
-        $("biDetailSchool").textContent =
-            item.school;
+        $("biDetailKeer").textContent = item.deelnemers
+            .map(d =>
+                (d.naam || "Deelnemer") + ": " + (d.keer ?? "—")
+            )
+            .join("\n") || "—";
+        $("biDetailDistance").textContent = item.afstand;
+        $("biDetailStatus").textContent = item.status;
+        $("biDetailDate").textContent = formatDate(item.datum);
+        $("biDetailContactEmail").textContent = item.email;
 
-        $("biDetailGroup").textContent =
-            item.aantal;
-
-        $("biDetailDistance").textContent =
-            item.afstand;
-
-        $("biDetailStatus").textContent =
-            item.status;
-
-        $("biDetailDate").textContent =
-            formatDate(item.datum);
-
+        ["biDetailName", "biDetailSchool", "biDetailBegeleiders"].forEach(id => {
+            $(id).style.whiteSpace = "pre-line";
+        });
+        $("biDetailBegeleiders").textContent = item.deelnemers.map(d => {
+            const b = d.begeleider;
+            return "Deelnemer: " + (d.naam || "—") + "\n" +
+                "Begeleider: " + (b?.naam || "Geen") + "\n" +
+                "E-mail begeleider: " + (b?.email || "—") + "\n" +
+                "Begeleiderstatus: " + (b?.status || "—");
+        }).join("\n\n") || "—";
         detailDialog.showModal();
     }
 
@@ -955,30 +949,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const columns = [
-            "Inschrijfnummer",
-            "Deelnemers",
-            "School / groep",
-            "Aantal",
-            "Afstand",
-            "Status",
-            "Datum",
-            "Contact-e-mail",
-            "Telefoon",
-            "Evenement-ID"
+            "Inschrijfnummer", "Deelnemer", "School / groep", "Aantal",
+            "Afstand", "Inschrijfstatus", "Datum", "Contact-e-mail", "Telefoon",
+            "Evenement-ID", "Begeleider", "E-mail begeleider", "Begeleiderstatus"
         ];
 
-        const dataRows = rows.map(item => [
-            item.nummer,
-            item.naam,
-            item.school,
-            item.aantal,
-            item.afstand,
-            item.status,
-            item.datum,
-            item.email,
-            item.telefoon,
-            item.evenementId
-        ]);
+        const dataRows = rows.flatMap(item => item.deelnemers.map(d => [
+            item.nummer, d.naam, d.school, item.aantal, item.afstand,
+            item.status, item.datum, item.email, item.telefoon, item.evenementId,
+            d.begeleider?.naam || "Geen", d.begeleider?.email || "—",
+            d.begeleider?.status || "—"
+        ]));
 
         const csv = [
             columns.map(csvCell).join(";"),
@@ -1073,3 +1054,6 @@ document.addEventListener("DOMContentLoaded", () => {
     laadInschrijvingen();
 
 });
+
+
+

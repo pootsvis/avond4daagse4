@@ -334,6 +334,29 @@ document.addEventListener("DOMContentLoaded", () => {
     // INCLUSIEF BEGELEIDERSVRAAG
     // ========================================
 
+    const koppelBegeleiderVelden = fieldset => {
+      const keuze = fieldset.querySelector('[name="begeleider[]"]');
+      const velden = fieldset.querySelector('[data-begeleider-velden]');
+      if (!keuze || !velden) return;
+      const inputs = velden.querySelectorAll("input");
+
+      const updateVelden = () => {
+        const mee = keuze.value === "ja";
+        velden.hidden = !mee;
+        velden.style.display = mee ? "" : "none";
+        inputs.forEach(input => {
+          input.disabled = !mee;
+          input.required = mee;
+          if (!mee) input.value = "";
+        });
+      };
+      keuze.addEventListener("change", updateVelden);
+      updateVelden();
+    };
+
+    // Ook de eerste deelnemer staat al in inschrijven.html.
+    participants.querySelectorAll(".pp-participant").forEach(koppelBegeleiderVelden);
+
     const createParticipant = number => {
 
       const fieldset = document.createElement(
@@ -430,6 +453,14 @@ document.addEventListener("DOMContentLoaded", () => {
             </select>
           </label>
 
+          <div class="pp-field-grid" data-begeleider-velden hidden>
+            <label>Naam begeleider
+              <input name="begeleiderNaam[]" maxlength="160" disabled>
+            </label>
+            <label>E-mail begeleider
+              <input name="begeleiderEmail[]" type="email" maxlength="254" disabled>
+            </label>
+          </div>
           <p
             class="pp-muted"
             style="font-size:13px;margin-top:10px;">
@@ -451,6 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </button>
       `;
 
+      koppelBegeleiderVelden(fieldset);
       return fieldset;
     };
 
@@ -571,7 +603,11 @@ document.addEventListener("DOMContentLoaded", () => {
               begeleiderKeuze === "ja",
 
             // Alleen voor controle van de invoer.
-            begeleiderKeuze
+            begeleiderKeuze,
+            begeleiderNaam: begeleiderKeuze === "ja"
+              ? fieldset.querySelector('[name="begeleiderNaam[]"]').value.trim() : null,
+            begeleiderEmail: begeleiderKeuze === "ja"
+              ? fieldset.querySelector('[name="begeleiderEmail[]"]').value.trim() : null
           };
         });
 
@@ -619,6 +655,8 @@ document.addEventListener("DOMContentLoaded", () => {
               ) ||
               deelnemer.hoeveelheidKeer < 1 ||
               deelnemer.hoeveelheidKeer > 50 ||
+              (deelnemer.neemtBegeleiderMee &&
+                (!deelnemer.begeleiderNaam || !deelnemer.begeleiderEmail)) ||
               !["ja", "nee"].includes(
                 deelnemer.begeleiderKeuze
               )
@@ -892,38 +930,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
         review.appendChild(heading);
 
-        const list = document.createElement(
-          "ul"
-        );
+        const list = document.createElement("div");
+        list.style.marginTop = "12px";
 
-        list.style.marginTop = "10px";
+        draft.deelnemers.forEach((deelnemer, index) => {
+          const item = document.createElement("div");
+          item.style.padding = "12px";
+          item.style.marginBottom = "10px";
+          item.style.border = "1px solid #d5d5d5";
+          item.style.borderRadius = "10px";
 
-        draft.deelnemers.forEach(
-          (deelnemer, index) => {
+          const titel = document.createElement("strong");
+          titel.textContent = "Deelnemer " + (index + 1);
+          item.appendChild(titel);
 
-            const item = document.createElement(
-              "li"
-            );
-
-            item.style.marginBottom = "10px";
-
-            const begeleider = deelnemer
-              .neemtBegeleiderMee
-              ? "Ja"
-              : "Nee";
-
-            item.textContent =
-              "Deelnemer " + (index + 1) + ": " +
-              deelnemer.voornaam + " " +
-              deelnemer.achternaam +
-              " · Geboren: " +
-              deelnemer.geboortedatum +
-              " · Begeleider: " +
-              begeleider;
-
-            list.appendChild(item);
+          const regels = [
+            "Naam: " + deelnemer.voornaam + " " + deelnemer.achternaam,
+            "Geboortedatum: " + (deelnemer.geboortedatum || "—"),
+            "Begeleider: " + (deelnemer.neemtBegeleiderMee ? "Ja" : "Nee")
+          ];
+          if (deelnemer.neemtBegeleiderMee) {
+            regels.push("Naam begeleider: " + (deelnemer.begeleiderNaam || "—"));
+            regels.push("E-mail begeleider: " + (deelnemer.begeleiderEmail || "—"));
           }
-        );
+          regels.forEach(tekst => {
+            const regel = document.createElement("p");
+            regel.style.margin = "4px 0";
+            regel.textContent = tekst;
+            item.appendChild(regel);
+          });
+          list.appendChild(item);
+        });
 
         review.appendChild(list);
 
@@ -1143,3 +1180,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 });
+
+
+

@@ -15,6 +15,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<EvenementSponsor> EvenementSponsors => Set<EvenementSponsor>();
 
     public DbSet<Persoon> Personen => Set<Persoon>();
+    public DbSet<Begeleider> Begeleiders => Set<Begeleider>();
     public DbSet<Deelnemer> Deelnemers => Set<Deelnemer>();
     public DbSet<Deelname> Deelnames => Set<Deelname>();
     public DbSet<Vrijwilliger> Vrijwilligers => Set<Vrijwilliger>();
@@ -39,6 +40,12 @@ public class ApplicationDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Begeleider>()
+            .HasOne(b => b.Deelnemer).WithOne(d => d.Begeleider)
+            .HasForeignKey<Begeleider>(b => b.DeelnemerId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Begeleider>()
+            .HasIndex(b => b.BevestigingToken).IsUnique();
 
         modelBuilder.Entity<Rol>().HasData(
             new Rol { RolId = 1, Naam = "Vrijwilliger" },

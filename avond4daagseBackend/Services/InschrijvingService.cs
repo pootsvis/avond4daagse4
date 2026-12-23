@@ -13,6 +13,8 @@ public class InschrijvingService(ApplicationDbContext context)
                 .ThenInclude(d => d.Persoon)
             .Include(i => i.Deelnemers)
                 .ThenInclude(d => d.Deelname)
+            .Include(i => i.Deelnemers)
+                .ThenInclude(d => d.Begeleider)
             .AsSplitQuery()
             .ToListAsync();
     }
@@ -26,6 +28,8 @@ public class InschrijvingService(ApplicationDbContext context)
                 .ThenInclude(d => d.Persoon)
             .Include(i => i.Deelnemers)
                 .ThenInclude(d => d.Deelname)
+            .Include(i => i.Deelnemers)
+                .ThenInclude(d => d.Begeleider)
             .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.InschrijvingId == id);
 
@@ -77,6 +81,17 @@ public class InschrijvingService(ApplicationDbContext context)
             );
         }
 
+        foreach (var deelnemer in dto.Deelnemers)
+        {
+            if (!deelnemer.NeemtBegeleiderMee) continue;
+            string naam = deelnemer.BegeleiderNaam?.Trim() ?? "";
+            string email = deelnemer.BegeleiderEmail?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(naam) || naam.Length > 160 ||
+                !System.Net.Mail.MailAddress.TryCreate(email, out var adres) ||
+                adres.Address != email)
+                throw new InvalidOperationException("Vul een geldige naam en e-mail in voor elke begeleider.");
+        }
+
         Inschrijving inschrijving = new()
         {
             Inschrijfdatum = DateOnly.FromDateTime(
@@ -102,6 +117,13 @@ public class InschrijvingService(ApplicationDbContext context)
             Deelnemers = dto.Deelnemers.Select(p =>
                 new Deelnemer
                 {
+                    Begeleider = p.NeemtBegeleiderMee ? new Begeleider
+                    {
+                        Naam = p.BegeleiderNaam!.Trim(),
+                        Email = p.BegeleiderEmail!.Trim(),
+                        Status = "In afwachting",
+                        BevestigingToken = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
+                    } : null,
                     Persoon = new Persoon
                     {
                         Voornaam = p.Voornaam,
