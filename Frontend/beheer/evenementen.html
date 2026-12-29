@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Evenementen | Avond4daagse Beheer</title>
+
+    <link rel="stylesheet" href="../css/beheer.css">
+    <link rel="stylesheet" href="../css/beheer-polish.css">
+    <link rel="stylesheet" href="../css/beheer-evenementen.css">
+
+    <script src="../js/beheer-ui.js" defer></script>
+    <script src="../js/beheer-evenementen.js" defer></script>
+</head>
+
+<body class="bm-page be-page">
+
+<div class="bm-layout">
+
+    <aside class="bm-sidebar" id="bmSidebar">
+
+        <a href="dashboard.html" class="bm-brand">
+            <span class="bm-brand-symbol">4</span>
+            <span>
+                <strong>AVOND4DAAGSE</strong>
+                <small>BEHEEROMGEVING 2027</small>
+            </span>
+        </a>
+
+        <div class="bm-sidebar-content">
+
+            <p class="bm-nav-label">OVERZICHT</p>
+
+            <nav class="bm-navigation"
+                 aria-label="Beheernavigatie">
+
+                <a href="dashboard.html">
+                    <span class="bm-nav-icon">▦</span>
+                    Dashboard
+                </a>
+
+                <a href="evenementen.html"
+                   class="bm-nav-active"
+                   aria-current="page">
+                    <span class="bm-nav-icon">▣</span>
+                    Evenementen
+                </a>
+
+                <a href="inschrijvingen.html">
+                    <span class="bm-nav-icon">◎</span>
+                    Inschrijvingen
+                </a>
+
+                <a href="routebeheer.html">
+                    <span class="bm-nav-icon">◇</span>
+                    Routebeheer
+                </a>
+
+                <a href="vrijwilligers.html">
+                    <span class="bm-nav-icon">♧</span>
+                    Vrijwilligers &amp; inzet
+                </a>
+
+                <a href="mijn-beschikbaarheid.html">
+                    <span class="bm-nav-icon">◷</span>
+                    Mijn beschikbaarheid
+                </a>
+
+                <a href="draaiboek.html">
+                    <span class="bm-nav-icon">☷</span>
+                    Draaiboek
+                </a>
+
+                <a href="financien.html">
+                    <span class="bm-nav-icon">€</span>
+                    Financiën
+                </a>
+
+                <a href="contactvragen.html">
+                    <span class="bm-nav-icon">✉</span>
+                    Contactvragen
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="bm-sidebar-footer">
+
+            <div class="bm-account">
+                <span class="bm-account-avatar">B</span>
+                <span>
+                    <strong>Beheeromgeving</strong>
+                    <small>Account laden...</small>
+                </span>
+            </div>
+
+            <a href="login.html" class="bm-sidebar-exit">
+                Terug naar inloggen ↗
+            </a>
+
+        </div>
+
+    </aside>
+
+    <div class="bm-main-area">
+
+        <header class="bm-topbar">
+
+            <div class="bm-topbar-left">
+
+                <button type="button"
+                        class="bm-menu-button"
+                        id="bmMenuButton"
+                        aria-controls="bmSidebar"
+                        aria-expanded="false">
+                    ☰ Menu
+                </button>
+
+                <div class="bm-breadcrumb">
+                    <span>Beheeromgeving</span>
+                    <span>/</span>
+                    <strong>Evenementen</strong>
+                </div>
+
+            </div>
+
+            <a href="../../index.html"
+               class="bm-website-link">
+                Bekijk publieke website ↗
+            </a>
+
+        </header>
+
+        <main class="bm-content">
+
+            <section class="be-heading">
+
+                <div>
+                    <p class="bm-eyebrow">
+                        ORGANISATIE &amp; EVENEMENTEN
+                    </p>
+
+                    <h1>Evenementen</h1>
+
+                    <p>
+                        Beheer edities, inschrijvingen,
+                        evenementgegevens en praktische informatie.
+                    </p>
+                </div>
+
+                <button type="button"
+                        id="beNewEvent"
+                        class="be-button be-primary"
+                        disabled>
+                    + Nieuw evenement
+                </button>
+
+            </section>
+
+            <section class="be-hero">
+
+                <div>
+                    <span class="be-hero-label">
+                        CENTRAAL EVENEMENTENBEHEER
+                    </span>
+
+                    <h2>Alles begint met een evenement.</h2>
+
+                    <p>
+                        Organiseer iedere editie van de Avond4daagse
+                        vanuit één centrale omgeving.
+                    </p>
+                </div>
+
+                <div class="be-hero-icon" aria-hidden="true">
+                    ▣
+                </div>
+
+            </section>
+
+            <section class="be-stats">
+
+                <article class="be-stat">
+                    <span>Totaal evenementen</span>
+                    <strong id="beTotal">—</strong>
+                    <small>Alle geregistreerde edities</small>
+                </article>
+
+                <article class="be-stat">
+                    <span>Gepubliceerd</span>
+                    <strong id="bePublished">—</strong>
+                    <small>Edities met publicatiestatus</small>
+                </article>
+
+                <article class="be-stat">
+                    <span>Inschrijving open</span>
+                    <strong id="beOpen">—</strong>
+                    <small>Evenementen met open inschrijving</small>
+                </article>
+
+                <article class="be-stat">
+                    <span>Concepten</span>
+                    <strong id="beDrafts">—</strong>
+                    <small>Edities in voorbereiding</small>
+                </article>
+
+            </section>
+
+            <section class="be-panel">
+
+                <div class="be-panel-heading">
+                    <div>
+                        <h2>Alle evenementen</h2>
+                        <p>
+                            Bekijk en beheer bestaande edities.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            id="beRefresh"
+                            class="be-button be-secondary">
+                        ↻ Vernieuwen
+                    </button>
+                </div>
+
+                <div class="be-filters">
+
+                    <label>
+                        Zoeken
+                        <input type="search"
+                               id="beSearch"
+                               placeholder="Naam, locatie of jaar">
+                    </label>
+
+                    <label>
+                        Publicatiestatus
+
+                        <select id="beFilter">
+                            <option value="all">
+                                Alle statussen
+                            </option>
+                            <option value="gepubliceerd">
+                                Gepubliceerd
+                            </option>
+                            <option value="concept">
+                                Concept
+                            </option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <p id="beMessage"
+                   class="be-message"
+                   role="status"
+                   aria-live="polite">
+                    Evenementen laden...
+                </p>
+
+                <div id="beEvents"
+                     class="be-events"></div>
+
+            </section>
+
+            <section class="be-information">
+                <strong>Goed om te weten</strong>
+
+                <p>
+                    Een evenement bevat de algemene gegevens,
+                    praktische informatie en gekoppelde sponsoren.
+                    Routes en deelnemers worden via de bestaande
+                    beheeronderdelen beheerd.
+                </p>
+            </section>
+
+            <footer class="bm-content-footer">
+                Avond4daagse 2027 · Evenementen
+            </footer>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- EVENEMENTFORMULIER -->
+
+<dialog id="beDialog"
+        class="be-dialog"
+        aria-labelledby="beDialogTitle">
+
+    <div class="be-dialog-header">
+
+        <div>
+            <p class="bm-eyebrow">EVENEMENTGEGEVENS</p>
+            <h2 id="beDialogTitle">Nieuw evenement</h2>
+        </div>
+
+        <button type="button"
+                id="beClose"
+                class="be-close"
+                aria-label="Sluiten">
+            ×
+        </button>
+
+    </div>
+
+    <form id="beForm">
+
+        <div class="be-form-body">
+
+            <section class="be-form-section">
+
+                <h3>01. Algemene gegevens</h3>
+
+                <div class="be-form-grid">
+
+                    <label>
+                        Naam evenement *
+                        <input id="beName"
+                               maxlength="100"
+                               required
+                               placeholder="Avond4daagse 2027">
+                    </label>
+
+                    <label>
+                        Datum *
+                        <input type="date"
+       id="beDate"
+       min="2000-01-01"
+       max="2100-12-31"
+       required>
+                    </label>
+
+                    <label class="be-full">
+                        Locatie *
+                        <input id="beLocation"
+                               required
+                               placeholder="Startlocatie evenement">
+                    </label>
+
+                    <label class="be-full">
+                        Beschrijving
+                        <textarea id="beDescription"
+                                  rows="4"
+                                  placeholder="Vertel bezoekers over het evenement."></textarea>
+                    </label>
+
+                </div>
+
+            </section>
+
+            <section class="be-form-section">
+
+                <h3>02. Publicatie en inschrijving</h3>
+
+                <label>
+                    Publicatiestatus
+
+                    <select id="bePublication">
+                        <option value="Concept">
+                            Concept
+                        </option>
+                        <option value="Gepubliceerd">
+                            Gepubliceerd
+                        </option>
+                    </select>
+                </label>
+
+                <label class="be-toggle">
+
+                    <input type="checkbox" id="beRegistration">
+
+                    <span>
+                        <strong>Inschrijvingen geopend</strong>
+                        <small id="beRegistrationHint">
+    Publiceer het evenement om inschrijvingen te openen.
+</small>
+                    </span>
+
+                </label>
+
+            </section>
+
+            <section class="be-form-section">
+
+                <h3>03. Algemene planning</h3>
+
+                <div class="be-form-grid">
+
+                    <label>
+                        Planningsdatum *
+                        <input type="date"
+       id="beScheduleDate"
+       min="2000-01-01"
+       max="2100-12-31"
+       required>
+                    </label>
+
+                    <label>
+                        Tijd *
+                        <input type="time"
+                               id="beScheduleTime"
+                               required>
+                    </label>
+
+                    <label class="be-full">
+                        Taak of activiteit
+                        <input id="beScheduleTask"
+                               placeholder="Bijvoorbeeld: opening startterrein">
+                    </label>
+
+                </div>
+
+            </section>
+
+            <section class="be-form-section">
+
+                <h3>04. Praktische informatie</h3>
+
+                <label>
+                    Bereikbaarheid
+                    <textarea id="beAccessibility"
+                              rows="4"
+                              placeholder="Parkeren, openbaar vervoer en bereikbaarheid."></textarea>
+                </label>
+
+                <label>
+                    Deelnemersinformatie
+                    <textarea id="beParticipantInfo"
+                              rows="5"
+                              placeholder="Informatie, kleding, veiligheid en afspraken."></textarea>
+                </label>
+
+            </section>
+
+            <section class="be-form-section">
+
+                <h3>05. Sponsoren</h3>
+
+                <p class="be-muted">
+                    Selecteer bestaande sponsoren voor deze editie.
+                </p>
+
+                <div id="beSponsors"
+                     class="be-sponsor-list">
+                </div>
+
+            </section>
+
+            <p id="beFormMessage"
+               class="be-message"
+               role="alert"></p>
+
+        </div>
+
+        <div class="be-dialog-footer">
+
+            <button type="button"
+                    id="beCancel"
+                    class="be-button be-secondary">
+                Annuleren
+            </button>
+
+            <button type="submit"
+                    id="beSave"
+                    class="be-button be-primary">
+                Evenement opslaan
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<div id="bmBackdrop"
+     class="bm-backdrop"
+     hidden></div>
+
+</body>
+</html>

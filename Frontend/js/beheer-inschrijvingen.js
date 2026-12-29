@@ -218,11 +218,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 description.textContent =
                     "Deze pagina toont echte inschrijvingen " +
-                    "met deelnemers, school/groep, afstand " +
+                    "met deelnemers, school, afstand " +
                     "en status. Oudere testinschrijvingen " +
                     "kunnen nog ontbrekende gegevens hebben. " +
                     "Betalingen zijn nog niet gekoppeld.";
             }
+        }
+
+        // Bestaande tabel behouden.
+        const headers = document.querySelectorAll(
+            ".bi-table thead th"
+        );
+
+        if (headers.length >= 9) {
+
+            headers[2].textContent = "Deelnemer(s)";
+            headers[3].textContent = "School";
+            headers[4].textContent = "Aantal";
+            headers[5].textContent = "Afstand";
+        }
+
+        // Detailvenster aanpassen.
+        const detailLabels = document.querySelectorAll(
+            ".bi-details dt"
+        );
+
+        if (detailLabels.length >= 7) {
+
+            detailLabels[1].textContent = "Deelnemer(s)";
+            detailLabels[2].textContent = "School";
+            detailLabels[3].textContent = "Aantal deelnemers";
+            detailLabels[4].textContent = "Afstand";
         }
 
         // Afstandsfilter activeren.

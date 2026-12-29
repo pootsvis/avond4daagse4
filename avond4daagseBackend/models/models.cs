@@ -202,6 +202,7 @@ public class Transactie
     public Inschrijving? Inschrijving { get; set; }
 
     public Betaling? Betaling { get; set; }
+    public string? StripeCheckoutSessionId { get; set; }
 }
 
 public class Betaling
@@ -225,6 +226,7 @@ public class Gebruiker
     public string Naam { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string Wachtwoord { get; set; } = string.Empty;
+    public string? School { get; set; }   // alleen ingevuld bij docenten
 
     public ICollection<GebruikerRol> GebruikerRollen { get; set; } = new List<GebruikerRol>();
     public ICollection<GebruikerDraaiboektaak> GebruikerDraaiboektaken { get; set; } = new List<GebruikerDraaiboektaak>();

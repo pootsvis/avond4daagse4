@@ -24,7 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "Secretaris",
         "Penningmeester",
         "Vrijwilliger",
-        "Verkeersregelaars"
+        "Verkeersregelaars",
+        "Docent"
     ];
 
     // Bericht op de pagina tonen
@@ -156,29 +157,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 false
             );
 
-            if (rollen.includes("Voorzitter")) {
+        if (rollen.includes("Voorzitter")) {
 
-    window.location.assign("dashboard.html");
+            window.location.assign("dashboard.html");
 
-} else if (rollen.includes("Penningmeester")) {
+        } else if (rollen.includes("Penningmeester")) {
 
-    window.location.assign("financien.html");
+            window.location.assign("financien.html");
 
-} else if (rollen.includes("Secretaris")) {
+        } else if (rollen.includes("Secretaris")) {
 
-    window.location.assign("contactvragen.html");
+            window.location.assign("contactvragen.html");
 
-} else if (
-    rollen.includes("Vrijwilliger") ||
-    rollen.includes("Verkeersregelaars")
-) {
+        } else if (
+            rollen.includes("Vrijwilliger") ||
+            rollen.includes("Verkeersregelaars")
+        ) {
 
-    window.location.assign("mijn-beschikbaarheid.html");
+            window.location.assign("mijn-beschikbaarheid.html");
 
-} else {
+        } else if (rollen.includes("Docent")) {
 
-    showMessage("Dit account heeft geen geldige organisatierol.");
-}
+            window.location.assign("docent.html");
+
+        } else {
+
+            showMessage("Dit account heeft geen geldige organisatierol.");
+        }
 
         } catch (error) {
 

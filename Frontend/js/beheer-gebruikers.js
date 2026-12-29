@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
     const $ = id => document.getElementById(id);
@@ -11,6 +10,14 @@ document.addEventListener("DOMContentLoaded", () => {
         "Penningmeester",
         "Vrijwilliger",
         "Verkeersregelaars"
+    ];
+
+    // NIEUW: de rol Docent hoort niet bij de organisatie, maar moet wel in de lijst staan
+    const DOCENT_ROL = "Docent";
+
+    const SELECTEERBARE_ROLLEN = [
+        ...ORGANISATIE_ROLLEN,
+        DOCENT_ROL
     ];
 
     let gebruikers = [];
@@ -95,14 +102,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return node;
     }
 
-    function vulRollen(select, bestaande = []) {
+    // NIEUW: derde parameter 'uitgesloten' voor rollen die niet in deze lijst mogen staan
+    function vulRollen(select, bestaande = [], uitgesloten = []) {
 
         select.replaceChildren(
             new Option("Selecteer rol", "")
         );
 
         rollen.filter(rol =>
-            !bestaande.includes(rol.naam)
+            !bestaande.includes(rol.naam) &&
+            !uitgesloten.includes(rol.naam)
         ).forEach(rol => {
 
             select.add(
@@ -112,6 +121,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 )
             );
         });
+    }
+
+    // NIEUW: naam van de rol die nu in "Nieuw account" is gekozen
+    function geselecteerdeRolNaam() {
+
+        const rolId = $("bgCreateRole").value;
+
+        const rol = rollen.find(r =>
+            String(r.rolId) === rolId
+        );
+
+        return rol ? rol.naam : "";
+    }
+
+    // NIEUW: toont het schoolveld alleen als de rol Docent is gekozen
+    function toggleSchoolVeld() {
+
+        const isDocent =
+            geselecteerdeRolNaam() === DOCENT_ROL;
+
+        $("bgSchoolLabel").hidden = !isDocent;
+
+        $("bgSchool").required = isDocent;
+
+        if (!isDocent) {
+
+            $("bgSchool").value = "";
+        }
     }
 
     function updateStats() {
@@ -207,7 +244,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Rol toevoegen voor " + g.naam
             );
 
-            vulRollen(select, g.rollen);
+            // NIEUW: Docent kan hier niet worden toegevoegd, want een docent heeft een school nodig
+            // en die kan alleen bij het aanmaken van het account worden ingesteld
+            vulRollen(select, g.rollen, [DOCENT_ROL]);
 
             const button = create(
                 "button",
@@ -319,6 +358,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 const rolId =
                     $("bgCreateRole").value;
 
+                // NIEUW: rolnaam en school voor de docent-controle
+                const rolNaam = geselecteerdeRolNaam();
+
+                const school = $("bgSchool").value.trim();
+
                 if (!naam || !email || !rolId) {
 
                     throw new Error(
@@ -333,6 +377,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 }
 
+                // NIEUW: een docent moet een school hebben
+                if (rolNaam === DOCENT_ROL && !school) {
+
+                    throw new Error(
+                        "Vul de school van de docent in."
+                    );
+                }
+
                 if (gebruikers.some(g =>
 
                     g.email.toLowerCase() === email
@@ -344,34 +396,60 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 }
 
-                const gebruiker = await request(
+                if (rolNaam === DOCENT_ROL) {
 
-                    "/api/Gebruiker",
+                    // NIEUW: één aanroep. De backend maakt het account
+                    // aan en geeft het de rol Docent met de school.
+                    await request(
 
-                    "POST",
+                        "/api/Docent",
 
-                    {
-                        naam,
-                        email,
-                        wachtwoord
-                    }
-                );
+                        "POST",
 
-                accountAangemaakt = true;
+                        {
+                            naam,
+                            email,
+                            wachtwoord,
+                            school
+                        }
+                    );
 
-                $("bgPassword").value = "";
+                    $("bgPassword").value = "";
 
-                await request(
+                } else {
 
-                    "/api/Rol/" + rolId +
+                    const gebruiker = await request(
 
-                    "/gebruikers/" +
-                    gebruiker.gebruikerId,
+                        "/api/Gebruiker",
 
-                    "POST"
-                );
+                        "POST",
+
+                        {
+                            naam,
+                            email,
+                            wachtwoord
+                        }
+                    );
+
+                    accountAangemaakt = true;
+
+                    $("bgPassword").value = "";
+
+                    await request(
+
+                        "/api/Rol/" + rolId +
+
+                        "/gebruikers/" +
+                        gebruiker.gebruikerId,
+
+                        "POST"
+                    );
+                }
 
                 event.target.reset();
+
+                // NIEUW: na het leegmaken het schoolveld weer verbergen
+                toggleSchoolVeld();
 
                 await loadUsers();
 
@@ -410,6 +488,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.disabled = false;
             }
         }
+    );
+
+    // NIEUW: schoolveld tonen of verbergen als de gekozen rol verandert
+    $("bgCreateRole").addEventListener(
+        "change",
+        toggleSchoolVeld
     );
 
     $("bgSearch").addEventListener(
@@ -453,9 +537,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 "/api/Rol"
             );
 
+            // NIEUW: ook Docent in de lijst
             rollen = alleRollen.filter(rol =>
 
-                ORGANISATIE_ROLLEN.includes(rol.naam)
+                SELECTEERBARE_ROLLEN.includes(rol.naam) || rol.naam === "Docent"
             );
 
             vulRollen($("bgCreateRole"));
