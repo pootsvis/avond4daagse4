@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Betaling geslaagd | Avond4daagse 2027</title>
+
+  <link rel="stylesheet" href="Frontend/css/style.css">
+  <link rel="stylesheet" href="Frontend/css/public-pages.css">
+</head>
+
+<script>
+  sessionStorage.removeItem("a4d_registration_pending");
+  sessionStorage.removeItem("a4d_registration_created");
+  sessionStorage.removeItem("a4d_stripe_session_id");
+</script>
+
+<body class="pp-page pp-payment">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">AVOND4DAAGSE</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="pp-hero pp-hero--payment">
+    <div class="pp-shell">
+      <span class="pp-eyebrow">BETALING AFGEROND</span>
+
+      <h1 class="pp-title">
+        Bedankt voor je betaling!
+      </h1>
+
+      <p class="pp-lead">
+        Stripe heeft je betaling ontvangen.
+        Bedankt voor je inschrijving voor de
+        Avond4daagse 2027!
+      </p>
+    </div>
+  </section>
+
+  <section class="pp-section">
+    <div class="pp-shell">
+
+      <div class="pp-card">
+        <span class="pp-chip">Betaling geslaagd</span>
+
+        <h2>Je betaling wordt verwerkt</h2>
+
+        <p class="pp-muted">
+          De betaling wordt via Stripe aan onze backend
+          doorgegeven. Zodra de webhook is verwerkt,
+          wordt je inschrijving als betaald geregistreerd.
+        </p>
+
+        <p id="session-info"
+           class="pp-muted"
+           style="margin-top:16px">
+        </p>
+
+        <a href="index.html"
+           class="pp-btn pp-btn--dark">
+          Terug naar de homepage
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="pp-footer">
+  <div class="pp-shell pp-footer-inner">
+    <div>
+      <strong>AVOND4DAAGSE 2027</strong>
+      <p>Vier avonden. Duizend herinneringen.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const parameters = new URLSearchParams(window.location.search);
+  const sessionId = parameters.get("session_id");
+
+  const sessionInfo = document.getElementById("session-info");
+
+  if (sessionId) {
+    sessionInfo.textContent =
+      "Betalingsreferentie: " + sessionId;
+  }
+</script>
+
+</body>
+</html>

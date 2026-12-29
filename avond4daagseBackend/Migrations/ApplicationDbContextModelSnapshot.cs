@@ -327,6 +327,9 @@ namespace avond4daagseBackend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("School")
+                        .HasColumnType("text");
+
                     b.Property<string>("Wachtwoord")
                         .IsRequired()
                         .HasColumnType("text");
@@ -535,6 +538,11 @@ namespace avond4daagseBackend.Migrations
                         {
                             RolId = 7,
                             Naam = "Beheerder"
+                        },
+                        new
+                        {
+                            RolId = 8,
+                            Naam = "Docent"
                         });
                 });
 
@@ -672,6 +680,9 @@ namespace avond4daagseBackend.Migrations
 
                     b.Property<string>("Rekening")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("StripeCheckoutSessionId")
                         .HasColumnType("text");
 
                     b.Property<string>("Type")

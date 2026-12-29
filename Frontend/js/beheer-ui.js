@@ -13,7 +13,7 @@ const ALLE_ROLLEN = [
     "Vrijwilliger",
     "Verkeersregelaars"
 ];
-
+const TOEGANG_ROLLEN = [...ALLE_ROLLEN, "Docent"];
 // ==========================================
 // 1. PAGINARECHTEN
 // ==========================================
@@ -51,7 +51,10 @@ const PAGINA_RECHTEN = {
 
     "contactvragen.html": [
         "Secretaris"
-    ]
+    ],
+    "docent.html": [
+    "Docent"
+],
 };
 
 document.documentElement.style.visibility =
@@ -104,6 +107,11 @@ function startPagina(rollen) {
     ) {
 
         return "mijn-beschikbaarheid.html";
+    }
+
+    if (rollen.includes("Docent")) {
+
+        return "docent.html";
     }
 
     return "login.html";
@@ -569,7 +577,7 @@ async function controleerBeheerToegang() {
 
         if (
             !rollen.some(rol =>
-                ALLE_ROLLEN.includes(rol)
+                TOEGANG_ROLLEN.includes(rol)
             )
         ) {
 
@@ -869,4 +877,63 @@ pasNavigatieAan = function (rollen) {
     }
 
     footer.insertBefore(accountLink, logout);
+};
+
+// ==========================================
+// EVENEMENTENBEHEER NAVIGATIE
+// ==========================================
+
+PAGINA_RECHTEN["evenementen.html"] = [
+    "Voorzitter"
+];
+
+const navigatieVoorEvenementen = pasNavigatieAan;
+
+pasNavigatieAan = function (rollen) {
+
+    if (rollen.includes("Voorzitter")) {
+
+        const nav = document.querySelector(
+            "#bmSidebar .bm-navigation"
+        );
+
+        if (
+            nav &&
+            !nav.querySelector(
+                'a[href="evenementen.html"]'
+            )
+        ) {
+
+            const link = document.createElement("a");
+
+            link.href = "evenementen.html";
+
+            const icon = document.createElement("span");
+
+            icon.className = "bm-nav-icon";
+            icon.textContent = "▣";
+
+            link.append(
+                icon,
+                document.createTextNode(
+                    " Evenementen"
+                )
+            );
+
+            const dashboardLink = nav.querySelector(
+                'a[href="dashboard.html"]'
+            );
+
+            if (dashboardLink) {
+
+                dashboardLink.after(link);
+
+            } else {
+
+                nav.prepend(link);
+            }
+        }
+    }
+
+    navigatieVoorEvenementen(rollen);
 };
