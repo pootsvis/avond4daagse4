@@ -178,10 +178,6 @@ namespace avond4daagseBackend.Migrations
                     b.Property<int>("Geboortejaar")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Groep")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<int>("HoeveelheidKeer")
                         .HasColumnType("integer");
 

@@ -95,9 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ].filter(Boolean).join(" ").trim(),
 
             school:
-                d.deelname?.school ||
-                d.deelname?.groep ||
-                "",
+                d.deelname?.school || "",
 
             geboortedatum:
                 d.deelname?.geboortedatum || "",
@@ -218,7 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 description.textContent =
                     "Deze pagina toont echte inschrijvingen " +
-                    "met deelnemers, school/groep, afstand " +
+                    "met deelnemers, school, afstand " +
                     "en status. Oudere testinschrijvingen " +
                     "kunnen nog ontbrekende gegevens hebben. " +
                     "Betalingen zijn nog niet gekoppeld.";
@@ -949,7 +947,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const columns = [
-            "Inschrijfnummer", "Deelnemer", "School / groep", "Aantal",
+            "Inschrijfnummer", "Deelnemer", "School", "Aantal",
             "Afstand", "Inschrijfstatus", "Datum", "Contact-e-mail", "Telefoon",
             "Evenement-ID", "Begeleider", "E-mail begeleider", "Begeleiderstatus"
         ];

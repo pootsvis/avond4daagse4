@@ -209,7 +209,6 @@ public static class ResponseMappings
             : new DeelnameDto
             {
                 School = d.Deelname.School,
-                Groep = d.Deelname.Groep,
                 Geboortejaar = d.Deelname.Geboortejaar,
                 Geboortedatum = d.Deelname.Geboortedatum,
                 HoeveelheidKeer = d.Deelname.HoeveelheidKeer,

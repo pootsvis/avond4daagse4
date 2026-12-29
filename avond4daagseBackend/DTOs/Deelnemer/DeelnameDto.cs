@@ -8,9 +8,6 @@ public class DeelnameDto
     [Required, StringLength(100)]
     public string School { get; set; } = string.Empty;
 
-    [Required, StringLength(50)]
-    public string Groep { get; set; } = string.Empty;
-
     [Range(1900, 2100)]
     public int Geboortejaar { get; set; }
 

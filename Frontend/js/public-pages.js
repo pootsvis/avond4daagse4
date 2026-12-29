@@ -393,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="pp-field-grid">
 
           <label>
-            School of groep
+            School
             <input
               name="school[]"
               type="text"
@@ -572,7 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
             '[name="achternaam[]"]'
           ).value.trim();
 
-          const schoolOfGroep = fieldset.querySelector(
+          const school = fieldset.querySelector(
             '[name="school[]"]'
           ).value.trim();
 
@@ -594,7 +594,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return {
             voornaam,
             achternaam,
-            schoolOfGroep,
+            school,
             geboortedatum,
             hoeveelheidKeer,
 
