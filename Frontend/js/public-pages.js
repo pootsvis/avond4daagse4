@@ -12,7 +12,161 @@ const PAYMENT_REGISTRATION_KEY = "a4d_registration_created";
 const PAYMENT_SESSION_KEY = "a4d_stripe_session_id";
 const PRICE_PER_PERSON = 8.50;
 
+  // ==========================================
+  // WEBSITE-INHOUD UIT DE DATABASE LADEN
+  // ==========================================
 
+  const laadWebsiteInhoud = async () => {
+    try {
+      const response = await fetch(
+        API_URL + "/api/WebsiteInhoud",
+        {
+          method: "GET",
+          cache: "no-store"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Website-inhoud ophalen mislukt (HTTP " +
+          response.status + ")."
+        );
+      }
+
+      const inhoud = await response.json();
+
+      // Ondersteunt de gebruikelijke JSON-namen
+      // van ASP.NET Core.
+      const tekst = naam =>
+        inhoud[naam.charAt(0).toLowerCase() + naam.slice(1)] ??
+        inhoud[naam];
+
+      const wijzigTekst = (element, waarde) => {
+        if (element && typeof waarde === "string" && waarde.trim()) {
+          element.textContent = waarde;
+        }
+      };
+
+      // HERO
+      const heroTitel = tekst("HeroTitel");
+      const heroTitelElement = document.querySelector(
+        "#pub-hero-title"
+      );
+
+      if (
+        heroTitelElement &&
+        typeof heroTitel === "string" &&
+        heroTitel.trim()
+      ) {
+        const accent = heroTitelElement.querySelector(
+          ".pub-hero-accent"
+        );
+
+        if (accent && heroTitel.includes(".")) {
+          const punt = heroTitel.indexOf(".");
+
+          heroTitelElement.childNodes[0].textContent =
+            heroTitel.substring(0, punt + 1) + " ";
+
+          accent.textContent =
+            heroTitel.substring(punt + 1).trim();
+        } else {
+          heroTitelElement.textContent = heroTitel;
+        }
+      }
+
+      wijzigTekst(
+        document.querySelector(".hero-description"),
+        tekst("HeroBeschrijving")
+      );
+
+      // WANDELPROGRAMMA
+      wijzigTekst(
+        document.querySelector("#hp-program-title"),
+        tekst("ProgrammaTitel")
+      );
+
+      const programmaKop = document.querySelector(
+        ".hp-section-heading"
+      );
+
+      if (programmaKop) {
+        const beschrijving = programmaKop.querySelector("p:not(.hp-eyebrow)");
+        wijzigTekst(
+          beschrijving,
+          tekst("ProgrammaBeschrijving")
+        );
+      }
+
+      wijzigTekst(
+        document.querySelector(".hp-planning-note"),
+        tekst("PlanningOpmerking")
+      );
+
+      wijzigTekst(
+        document.querySelector(".hp-program-disclaimer"),
+        tekst("ProgrammaDisclaimer")
+      );
+
+      // KAARTEN OP DE HOMEPAGE
+      const kaarten = document.querySelectorAll(
+        ".hp-explore-card"
+      );
+
+      if (kaarten.length >= 3) {
+        wijzigTekst(
+          kaarten[0].querySelector("p"),
+          tekst("InschrijvenBeschrijving")
+        );
+
+        wijzigTekst(
+          kaarten[1].querySelector("p"),
+          tekst("PraktischeInfoBeschrijving")
+        );
+
+        wijzigTekst(
+          kaarten[2].querySelector("p"),
+          tekst("ContactBeschrijving")
+        );
+      }
+
+      // AFSLUITENDE SECTIE
+      const afsluiting = document.querySelector(".hp-closing");
+
+      if (afsluiting) {
+        wijzigTekst(
+          afsluiting.querySelector(".hp-eyebrow"),
+          tekst("AfsluitingLabel")
+        );
+
+        wijzigTekst(
+          afsluiting.querySelector("h2"),
+          tekst("AfsluitingTitel")
+        );
+
+        wijzigTekst(
+          afsluiting.querySelector("h2 + p"),
+          tekst("AfsluitingBeschrijving")
+        );
+      }
+
+      // FOOTER
+      wijzigTekst(
+        document.querySelector(".hp-footer-inner > div p"),
+        tekst("FooterSlogan")
+      );
+
+    } catch (error) {
+      console.error(
+        "Website-inhoud laden mislukt:",
+        error
+      );
+    }
+  };
+
+  laadWebsiteInhoud();
+
+  
   // ==========================================
   // 1. SCROLL-ANIMATIES
   // ==========================================

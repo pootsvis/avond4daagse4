@@ -2,170 +2,48 @@
 // ============================================
 // AVOND4DAAGSE 2027
 // HOMEPAGE - WANDELPROGRAMMA
+// Evenement en routes uit de backend
 // ============================================
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    const homepage = document.querySelector(
-        "body.pub-home"
-    );
+    const homepage = document.querySelector("body.pub-home");
 
     if (!homepage) {
         return;
     }
 
+    const API_URL = "http://localhost:5278/api";
 
     // ========================================
-    // 1. WANDELAVONDEN
-    // ========================================
-    //
-    // Datumformaat: "2027-06-03"
-    // Tijdformaat: "18:30"
-    //
-    // Zet een datum pas op bevestigd wanneer
-    // de organisatie die officieel heeft
-    // vastgesteld.
-    //
-    // Voorlopig zijn er nog geen bevestigde
-    // datums of starttijden beschikbaar.
-    //
-    // Later kunnen deze gegevens uit de
-    // backend worden opgehaald.
+    // 1. ELEMENTEN OP DE HOMEPAGE
     // ========================================
 
-    const avonden = [
+    const nextBadge = document.getElementById("hpNextBadge");
+    const nextTitle = document.getElementById("hpNextTitle");
+    const nextIntro = document.getElementById("hpNextIntro");
+    const nextDate = document.getElementById("hpNextDate");
+    const nextTime = document.getElementById("hpNextTime");
+    const nextRoute = document.getElementById("hpNextRoute");
 
-        {
-            nummer: 1,
-            datum: null,
-            starttijd: null,
-            bevestigd: false,
-            routeGepubliceerd: false
-        },
-
-        {
-            nummer: 2,
-            datum: null,
-            starttijd: null,
-            bevestigd: false,
-            routeGepubliceerd: false
-        },
-
-        {
-            nummer: 3,
-            datum: null,
-            starttijd: null,
-            bevestigd: false,
-            routeGepubliceerd: false
-        },
-
-        {
-            nummer: 4,
-            datum: null,
-            starttijd: null,
-            bevestigd: false,
-            routeGepubliceerd: false
-        }
-
-    ];
-
-
-    // ========================================
-    // 2. ELEMENTEN OP DE HOMEPAGE
-    // ========================================
-
-    const nextBadge = document.getElementById(
-        "hpNextBadge"
+    const eveningCards = document.querySelectorAll(
+        ".hp-evening[data-evening]"
     );
 
-    const nextTitle = document.getElementById(
-        "hpNextTitle"
-    );
-
-    const nextIntro = document.getElementById(
-        "hpNextIntro"
-    );
-
-    const nextDate = document.getElementById(
-        "hpNextDate"
-    );
-
-    const nextTime = document.getElementById(
-        "hpNextTime"
-    );
-
-    const nextRoute = document.getElementById(
-        "hpNextRoute"
-    );
-
-
     // ========================================
-    // 3. DATUMFUNCTIES
+    // 2. DATUMFUNCTIES
     // ========================================
-
-    function isValidDate(value) {
-
-        if (
-            typeof value !== "string" ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(value)
-        ) {
-            return false;
-        }
-
-        const parsed = new Date(
-            value + "T12:00:00Z"
-        );
-
-        return (
-            !Number.isNaN(parsed.getTime()) &&
-            parsed.toISOString().slice(0, 10) === value
-        );
-    }
-
-
-    function formatDate(value) {
-
-        if (!isValidDate(value)) {
-            return "Wordt bekendgemaakt";
-        }
-
-        const [year, month, day] = value
-            .split("-")
-            .map(Number);
-
-        const date = new Date(
-            Date.UTC(year, month - 1, day, 12)
-        );
-
-        return new Intl.DateTimeFormat(
-            "nl-NL",
-            {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                timeZone: "UTC"
-            }
-        ).format(date);
-    }
-
 
     function getTodayInNetherlands() {
 
-        const formatter = new Intl.DateTimeFormat(
-            "en-GB",
-            {
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                timeZone: "Europe/Amsterdam"
-            }
-        );
+        const formatter = new Intl.DateTimeFormat("en-GB", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            timeZone: "Europe/Amsterdam"
+        });
 
-        const parts = formatter.formatToParts(
-            new Date()
-        );
-
+        const parts = formatter.formatToParts(new Date());
         const values = {};
 
         parts.forEach(part => {
@@ -174,267 +52,312 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        return (
-            values.year + "-" +
-            values.month + "-" +
-            values.day
-        );
+        return values.year + "-" + values.month + "-" + values.day;
     }
 
+    function calculateEveningDate(startDate, eveningNumber) {
 
-    function isConfirmed(avond) {
+        const [year, month, day] = startDate.split("-").map(Number);
 
-        return (
-            avond.bevestigd === true &&
-            isValidDate(avond.datum)
+        const date = new Date(
+            Date.UTC(year, month - 1, day, 12)
         );
+
+        date.setUTCDate(
+            date.getUTCDate() + (eveningNumber - 1)
+        );
+
+        return date.toISOString().slice(0, 10);
     }
 
+    function formatDate(value) {
 
-    // ========================================
-    // 4. KOMENDE WANDELAVOND BEPALEN
-    // ========================================
-
-    const today = getTodayInNetherlands();
-
-    // Automatische selectie gebruiken we pas
-    // wanneer alle vier de datums bevestigd zijn.
-    // Zo doen we geen aannames over de planning.
-
-    const completePlanning = avonden.every(
-        isConfirmed
-    );
-
-    const sortedAvonden = [...avonden].sort(
-        (a, b) => {
-            return a.nummer - b.nummer;
+        if (!value) {
+            return "Datum wordt bekendgemaakt";
         }
-    );
 
-    let upcoming = null;
-    let allFinished = false;
+        const [year, month, day] = value.split("-").map(Number);
 
-    if (completePlanning) {
+        const date = new Date(
+            Date.UTC(year, month - 1, day, 12)
+        );
 
-        // Datums moeten op volgorde liggen.
-        const chronological = sortedAvonden.every(
-            (avond, index) => {
+        return new Intl.DateTimeFormat("nl-NL", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC"
+        }).format(date);
+    }
 
-                if (index === 0) {
-                    return true;
-                }
+    // ========================================
+    // 3. FOUT BIJ OPHALEN EVENEMENT
+    // ========================================
 
-                return (
-                    avond.datum >
-                    sortedAvonden[index - 1].datum
-                );
+    function showEventError() {
+
+        nextBadge.textContent = "GEGEVENS NIET BESCHIKBAAR";
+        nextTitle.textContent = "Wandelprogramma";
+
+        nextIntro.textContent =
+            "De gegevens konden momenteel niet worden geladen.";
+
+        nextDate.textContent = "Niet beschikbaar";
+        nextTime.textContent = "Niet beschikbaar";
+        nextRoute.textContent = "Probeer het later opnieuw";
+
+        eveningCards.forEach(card => {
+
+            const dateElement = card.querySelector(".hp-evening-date");
+            const stateElement = card.querySelector(".hp-evening-state");
+
+            if (dateElement) {
+                dateElement.textContent = "Datum volgt";
             }
-        );
 
-        if (chronological) {
-
-            upcoming = sortedAvonden.find(
-                avond => avond.datum >= today
-            ) || null;
-
-            allFinished = upcoming === null;
-
-        }
-
+            if (stateElement) {
+                stateElement.textContent = "Nog niet beschikbaar";
+            }
+        });
     }
 
-    const activeEvening = upcoming || avonden[0];
-
-
     // ========================================
-    // 5. UITGELICHTE AVOND BIJWERKEN
+    // 4. HOMEPAGE BIJWERKEN
     // ========================================
 
-    function updateFeaturedEvening() {
+    function updateHomepage(evenement, routes) {
 
-        if (allFinished) {
-
-            nextBadge.textContent =
-                "EDITIE AFGELOPEN";
-
-            nextTitle.textContent =
-                "Vier avonden voltooid";
-
-            nextIntro.textContent =
-                "De vier wandelavonden zijn voorbij. " +
-                "Bedankt aan alle deelnemers, " +
-                "vrijwilligers en betrokkenen.";
-
-            nextDate.textContent =
-                "Evenement afgelopen";
-
-            nextTime.textContent =
-                "Niet van toepassing";
-
-            nextRoute.textContent =
-                "Bekijk het routeoverzicht";
-
-            return;
+        if (!evenement || !evenement.datum) {
+            throw new Error("De evenementdatum ontbreekt.");
         }
 
+        const startDate = evenement.datum;
+        const today = getTodayInNetherlands();
+
+        // Maak altijd vier wandelavonden aan.
+        // Ook als er nog geen routes bestaan.
+
+        const avonden = [];
+
+        for (let number = 1; number <= 4; number++) {
+
+            const route = routes.find(item => {
+                return item.wandelavond === number;
+            });
+
+            avonden.push({
+                wandelavond: number,
+                datum: calculateEveningDate(startDate, number),
+                route: route || null
+            });
+        }
+
+        // Zoek de eerstvolgende wandelavond.
+        const upcoming = avonden.find(avond => {
+            return avond.datum >= today;
+        });
+
+        // ====================================
+        // UITGELICHTE WANDELAVOND
+        // ====================================
 
         if (!upcoming) {
 
-            nextBadge.textContent =
-                "PLANNING VOLGT";
-
-            nextTitle.textContent =
-                "Avond 1 van 4";
+            nextBadge.textContent = "EDITIE AFGELOPEN";
+            nextTitle.textContent = "Wandelavonden afgelopen";
 
             nextIntro.textContent =
-                "De officiële planning wordt " +
-                "nog bekendgemaakt. Zodra de " +
-                "datums en starttijden zijn " +
-                "bevestigd, verschijnen ze " +
-                "hier op de homepage.";
+                "De geplande wandelavonden zijn voorbij. " +
+                "Bedankt aan alle deelnemers en vrijwilligers.";
 
-            nextDate.textContent =
-                "Wordt bekendgemaakt";
+            nextDate.textContent = "Evenement afgelopen";
+            nextTime.textContent = "Niet van toepassing";
+            nextRoute.textContent = "Bekijk het routeoverzicht";
 
-            nextTime.textContent =
-                "Wordt bekendgemaakt";
+        } else {
 
-            nextRoute.textContent =
-                "Nog niet gepubliceerd";
+            const route = upcoming.route;
+            const isToday = upcoming.datum === today;
 
-            return;
-        }
+            nextBadge.textContent = isToday
+                ? "VANDAAG WANDELEN"
+                : "VOLGENDE WANDELAVOND";
 
+            nextTitle.textContent =
+                "Avond " + upcoming.wandelavond + " van 4";
 
-        // Een bevestigde volgende avond
-        const isToday = activeEvening.datum === today;
+            nextIntro.textContent = isToday
+                ? "Vandaag staat deze wandelavond op het programma. " +
+                  "Controleer de route- en startinformatie."
+                : "Dit is de eerstvolgende wandelavond. " +
+                  "Bekijk de datum en route-informatie.";
 
-        nextBadge.textContent = isToday
-            ? "VANDAAG WANDELEN"
-            : "VOLGENDE WANDELAVOND";
+            // Datum komt altijd uit het evenement.
+            nextDate.textContent = formatDate(upcoming.datum);
 
-        nextTitle.textContent =
-            "Avond " + activeEvening.nummer + " van 4";
-
-        nextIntro.textContent = isToday
-            ? "Vandaag staat de volgende " +
-              "wandelavond op het programma. " +
-              "Controleer voor vertrek de " +
-              "route- en startinformatie."
-            : "Dit is de eerstvolgende " +
-              "wandelavond. Bekijk de datum " +
-              "en controleer de route-informatie " +
-              "voordat je vertrekt.";
-
-        nextDate.textContent = formatDate(
-            activeEvening.datum
-        );
-
-        nextTime.textContent =
-            activeEvening.starttijd
-                ? activeEvening.starttijd + " uur"
+            // Starttijd komt uit de route, als die bestaat.
+            nextTime.textContent = route && route.starttijd
+                ? route.starttijd.substring(0, 5) + " uur"
                 : "Wordt bekendgemaakt";
 
-        nextRoute.textContent =
-            activeEvening.routeGepubliceerd
-                ? "Route beschikbaar"
-                : "Nog niet gepubliceerd";
+            // Routegegevens komen uit de backend.
+            if (route) {
+
+                const routeDetails = [];
+
+                if (route.naam) {
+                    routeDetails.push(route.naam);
+                }
+
+                if (route.afstand) {
+                    routeDetails.push(route.afstand + " km");
+                }
+
+                if (route.startlocatie) {
+                    routeDetails.push(route.startlocatie);
+                }
+
+                nextRoute.textContent = routeDetails.length > 0
+                    ? routeDetails.join(" - ")
+                    : "Route beschikbaar";
+
+            } else {
+
+                nextRoute.textContent = "Route nog niet gepubliceerd";
+            }
+        }
+
+        // ====================================
+        // 5. DE VIER WANDELAVONDEN
+        // ====================================
+
+        eveningCards.forEach(card => {
+
+            const number = Number(card.dataset.evening);
+
+            const dateElement = card.querySelector(
+                ".hp-evening-date"
+            );
+
+            const stateElement = card.querySelector(
+                ".hp-evening-state"
+            );
+
+            const avond = avonden.find(item => {
+                return item.wandelavond === number;
+            });
+
+            if (!avond) {
+                return;
+            }
+
+            const route = avond.route;
+
+            // Datum wordt altijd berekend vanuit de evenementdatum.
+            if (dateElement) {
+                dateElement.textContent = formatDate(avond.datum);
+            }
+
+            if (!stateElement) {
+                return;
+            }
+
+            card.classList.remove("is-done", "is-next");
+
+            if (avond.datum < today) {
+
+                card.classList.add("is-done");
+                stateElement.textContent = "Afgelopen";
+
+            } else if (avond.datum === today) {
+
+                card.classList.add("is-next");
+
+                stateElement.textContent = route
+                    ? "Vandaag"
+                    : "Vandaag - route volgt";
+
+            } else if (upcoming && number === upcoming.wandelavond) {
+
+                card.classList.add("is-next");
+                stateElement.textContent = "Volgende avond";
+
+            } else if (route) {
+
+                stateElement.textContent = "Route beschikbaar";
+
+            } else {
+
+                stateElement.textContent = "Nog geen route";
+            }
+        });
     }
 
-
-    updateFeaturedEvening();
-
-
     // ========================================
-    // 6. DE VIER AVONDEN BIJWERKEN
+    // 6. EVENEMENT EN ROUTES OPHALEN
     // ========================================
 
-    const eveningCards = document.querySelectorAll(
-        ".hp-evening[data-evening]"
-    );
+    async function loadHomepageData() {
 
-    eveningCards.forEach(card => {
+        try {
 
-        const number = Number(
-            card.dataset.evening
-        );
+            // Eerst het evenement ophalen.
+            // Zonder evenementdatum kunnen we geen avonddatums berekenen.
 
-        const avond = avonden.find(
-            item => item.nummer === number
-        );
+            const evenementResponse = await fetch(
+                API_URL + "/Evenement"
+            );
 
-        if (!avond) {
-            return;
+            if (!evenementResponse.ok) {
+                throw new Error("Evenement ophalen is mislukt.");
+            }
+
+            const evenementen = await evenementResponse.json();
+            const evenement = evenementen[0];
+
+            // Daarna de routes ophalen.
+            // Als dit mislukt, tonen we alsnog de evenementdatums.
+
+            let routes = [];
+
+            try {
+
+                const routesResponse = await fetch(
+                    API_URL + "/Route"
+                );
+
+                if (routesResponse.ok) {
+
+                    const alleRoutes = await routesResponse.json();
+
+                    routes = alleRoutes.filter(route => {
+                        return route.evenementId === evenement.evenementId;
+                    });
+                }
+
+            } catch (routeError) {
+
+                console.error(
+                    "Routes konden niet worden opgehaald:",
+                    routeError
+                );
+            }
+
+            updateHomepage(evenement, routes);
+
+        } catch (error) {
+
+            console.error(
+                "Fout bij ophalen evenement:",
+                error
+            );
+
+            showEventError();
         }
+    }
 
-        const dateElement = card.querySelector(
-            ".hp-evening-date"
-        );
-
-        const stateElement = card.querySelector(
-            ".hp-evening-state"
-        );
-
-
-        // Datum alleen tonen als deze bevestigd is.
-        dateElement.textContent = isConfirmed(avond)
-            ? formatDate(avond.datum)
-            : "Datum volgt";
-
-
-        // Zonder complete planning:
-        if (!completePlanning || !upcoming && !allFinished) {
-
-            stateElement.textContent =
-                "Nog te plannen";
-
-            return;
-        }
-
-
-        // Volledige editie afgelopen:
-        if (allFinished) {
-
-            card.classList.add("is-done");
-
-            stateElement.textContent =
-                "Afgelopen";
-
-            return;
-        }
-
-
-        // Deze avond is de eerstvolgende:
-        if (avond.nummer === upcoming.nummer) {
-
-            card.classList.add("is-next");
-
-            stateElement.textContent =
-                avond.datum === today
-                    ? "Vandaag"
-                    : "Volgende avond";
-
-            return;
-        }
-
-
-        // Avonden vóór de komende avond:
-        if (avond.datum < upcoming.datum) {
-
-            card.classList.add("is-done");
-
-            stateElement.textContent =
-                "Afgelopen";
-
-            return;
-        }
-
-
-        // Avonden na de komende avond:
-        stateElement.textContent = "Gepland";
-
-    });
-
+    loadHomepageData();
 
     // ========================================
     // 7. SCROLL-ANIMATIES
@@ -452,9 +375,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    const animatedElements = document.querySelectorAll(
-        ".hp-reveal"
-    );
+    const animatedElements = document.querySelectorAll(".hp-reveal");
 
     const observer = new IntersectionObserver(
         entries => {
@@ -465,16 +386,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                entry.target.classList.add(
-                    "hp-visible"
-                );
+                entry.target.classList.add("hp-visible");
 
-                observer.unobserve(
-                    entry.target
-                );
-
+                observer.unobserve(entry.target);
             });
-
         },
         {
             threshold: 0.04,
@@ -482,15 +397,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     );
 
-
     animatedElements.forEach(element => {
 
-        element.classList.add(
-            "hp-reveal-ready"
-        );
+        element.classList.add("hp-reveal-ready");
 
         observer.observe(element);
-
     });
 
 });

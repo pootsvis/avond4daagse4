@@ -1,0 +1,298 @@
+
+.wi-page {
+    background: #f5f6f8;
+}
+
+.wi-heading {
+    margin-bottom: 24px;
+}
+
+.wi-heading h1 {
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.wi-heading p {
+    color: #777;
+    line-height: 1.6;
+}
+
+.wi-panel {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.wi-event-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.wi-event-panel h2,
+.wi-section-heading h2 {
+    margin-bottom: 8px;
+}
+
+.wi-event-panel p,
+.wi-section-heading p {
+    color: #777;
+    line-height: 1.5;
+}
+
+.wi-event-panel select {
+    min-width: 260px;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+}
+
+.wi-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 25px 0 15px;
+}
+
+.wi-intro strong {
+    font-size: 19px;
+}
+
+.wi-intro span {
+    color: #777;
+    font-size: 14px;
+}
+
+.wi-group {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.wi-group summary {
+    cursor: pointer;
+    padding: 19px 22px;
+    font-weight: bold;
+    font-size: 16px;
+    background: #fafafa;
+}
+
+.wi-group-content {
+    padding: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.wi-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wi-field.wi-wide {
+    grid-column: 1 / -1;
+}
+
+.wi-field label {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.wi-field input,
+.wi-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5d5d5;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+}
+
+.wi-field textarea {
+    min-height: 85px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.wi-field input:focus,
+.wi-field textarea:focus,
+.wi-event-panel select:focus {
+    outline: 2px solid #444;
+    outline-offset: 2px;
+}
+
+.wi-save-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    margin: 22px 0;
+}
+
+.wi-save-bar span {
+    color: #777;
+    font-size: 14px;
+}
+
+.wi-save-bar button,
+.wi-section-heading button,
+.wi-dialog-actions button {
+    background: #292929;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.wi-save-bar button:disabled,
+.wi-section-heading button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.wi-message {
+    display: none;
+    padding: 14px 17px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.wi-message.wi-visible {
+    display: block;
+}
+
+.wi-message.wi-success {
+    background: #e8f5ed;
+    color: #205b36;
+}
+
+.wi-message.wi-error {
+    background: #fff0ef;
+    color: #922b25;
+}
+
+.wi-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.wi-faq-item {
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    padding: 17px;
+    margin-bottom: 12px;
+}
+
+.wi-faq-item h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.wi-faq-item p {
+    color: #666;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.wi-faq-actions {
+    display: flex;
+    gap: 9px;
+}
+
+.wi-faq-actions button {
+    border: 1px solid #ccc;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.wi-faq-actions .wi-delete {
+    color: #a12b2b;
+}
+
+.wi-dialog {
+    width: min(520px, calc(100% - 30px));
+    margin: auto;
+    border: 0;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.wi-dialog::backdrop {
+    background: rgba(0, 0, 0, .45);
+}
+
+.wi-dialog h2 {
+    margin-bottom: 20px;
+}
+
+.wi-dialog label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+.wi-dialog input,
+.wi-dialog textarea {
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    padding: 11px;
+    font: inherit;
+}
+
+.wi-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.wi-dialog-actions .wi-secondary {
+    background: white;
+    color: #333;
+    border: 1px solid #ccc;
+}
+
+@media (max-width: 700px) {
+    .wi-event-panel,
+    .wi-section-heading,
+    .wi-save-bar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .wi-event-panel select {
+        width: 100%;
+    }
+
+    .wi-group-content {
+        grid-template-columns: 1fr;
+    }
+
+    .wi-field.wi-wide {
+        grid-column: auto;
+    }
+}

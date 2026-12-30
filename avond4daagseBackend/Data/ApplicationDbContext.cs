@@ -1,12 +1,14 @@
 using Avond4DaagseBackend.Models;
 using Microsoft.EntityFrameworkCore;
-using Route = Avond4DaagseBackend.Models.Route; // voorkomt verwarring met Microsoft.AspNetCore.Routing.Route
+using Route = Avond4DaagseBackend.Models.Route;
 
 namespace Avond4DaagseBackend.Data;
 
 public class ApplicationDbContext : DbContext
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+        : base(options) { }
+
     public DbSet<Evenement> Evenementen => Set<Evenement>();
     public DbSet<InzetSchema> InzetSchemas => Set<InzetSchema>();
     public DbSet<PraktischeInformatie> PraktischeInformaties => Set<PraktischeInformatie>();
@@ -37,15 +39,22 @@ public class ApplicationDbContext : DbContext
     public DbSet<GebruikerDraaiboektaak> GebruikerDraaiboektaken => Set<GebruikerDraaiboektaak>();
     public DbSet<Taaktoewijzing> Taaktoewijzingen => Set<Taaktoewijzing>();
 
+    public DbSet<WebsiteInhoud> WebsiteInhouden => Set<WebsiteInhoud>();
+    public DbSet<VeelgesteldeVraag> VeelgesteldeVragen => Set<VeelgesteldeVraag>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<Begeleider>()
-            .HasOne(b => b.Deelnemer).WithOne(d => d.Begeleider)
+            .HasOne(b => b.Deelnemer)
+            .WithOne(d => d.Begeleider)
             .HasForeignKey<Begeleider>(b => b.DeelnemerId)
             .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<Begeleider>()
-            .HasIndex(b => b.BevestigingToken).IsUnique();
+            .HasIndex(b => b.BevestigingToken)
+            .IsUnique();
 
         modelBuilder.Entity<Rol>().HasData(
             new Rol { RolId = 1, Naam = "Vrijwilliger" },
@@ -57,8 +66,7 @@ public class ApplicationDbContext : DbContext
             new Rol { RolId = 7, Naam = "Beheerder" },
             new Rol { RolId = 8, Naam = "Docent" }
         );
-        
-        // Primaire sleutels die niet via de naamconventie gevonden worden
+
         modelBuilder.Entity<Vrijwilliger>().HasKey(v => v.VrijwilligersId);
         modelBuilder.Entity<Draaiboektaak>().HasKey(t => t.TaakId);
         modelBuilder.Entity<Taaktoewijzing>().HasKey(t => t.ToewijzingId);
@@ -67,7 +75,7 @@ public class ApplicationDbContext : DbContext
             .HasOne(t => t.Vrijwilliger)
             .WithMany(v => v.Taaktoewijzingen)
             .HasForeignKey(t => t.VrijwilligersId);
-        
+
         modelBuilder.Entity<Taaktoewijzing>()
             .HasOne(t => t.Draaiboektaak)
             .WithMany(d => d.Taaktoewijzingen)
@@ -77,65 +85,78 @@ public class ApplicationDbContext : DbContext
             .HasOne(gd => gd.Draaiboektaak)
             .WithMany(d => d.GebruikerDraaiboektaken)
             .HasForeignKey(gd => gd.TaakId);
-        
-        // 1-op-1: Evenement <-> InzetSchema en PraktischeInformatie (FK + UNIQUE staan bij Evenement)
+
+        // Eén-op-één: Evenement en InzetSchema.
         modelBuilder.Entity<Evenement>()
             .HasOne(e => e.InzetSchema)
             .WithOne(i => i.Evenement)
             .HasForeignKey<Evenement>(e => e.InzetSchemaId);
 
+        // Eén-op-één: Evenement en PraktischeInformatie.
         modelBuilder.Entity<Evenement>()
             .HasOne(e => e.PraktischeInformatie)
             .WithOne(p => p.Evenement)
             .HasForeignKey<Evenement>(e => e.PraktischeInformatieId);
 
-        // 1-op-1: Betaling <-> Transactie (FK + UNIQUE staat bij Betaling)
+        // Eén-op-één: Betaling en Transactie.
         modelBuilder.Entity<Betaling>()
             .HasOne(b => b.Transactie)
             .WithOne(t => t.Betaling)
             .HasForeignKey<Betaling>(b => b.TransactieId);
 
-        // Gedeelde primaire sleutel: Deelnemer en Vrijwilliger zijn een soort Persoon
+        // Gedeelde primaire sleutel: Deelnemer en Persoon.
         modelBuilder.Entity<Deelnemer>(d =>
         {
             d.Property(x => x.DeelnemerId).ValueGeneratedNever();
-            d.HasOne(x => x.Persoon).WithOne(p => p.Deelnemer).HasForeignKey<Deelnemer>(x => x.DeelnemerId);
+
+            d.HasOne(x => x.Persoon)
+                .WithOne(p => p.Deelnemer)
+                .HasForeignKey<Deelnemer>(x => x.DeelnemerId);
         });
 
+        // Gedeelde primaire sleutel: Vrijwilliger en Persoon.
         modelBuilder.Entity<Vrijwilliger>(v =>
-{
-    v.Property(x => x.VrijwilligersId)
-        .ValueGeneratedNever();
+        {
+            v.Property(x => x.VrijwilligersId)
+                .ValueGeneratedNever();
 
-    v.HasOne(x => x.Persoon)
-        .WithOne(p => p.Vrijwilliger)
-        .HasForeignKey<Vrijwilliger>(
-            x => x.VrijwilligersId
-        );
+            v.HasOne(x => x.Persoon)
+                .WithOne(p => p.Vrijwilliger)
+                .HasForeignKey<Vrijwilliger>(x => x.VrijwilligersId);
 
-    v.HasOne(x => x.Gebruiker)
-        .WithOne()
-        .HasForeignKey<Vrijwilliger>(
-            x => x.GebruikerId
-        )
-        .OnDelete(DeleteBehavior.SetNull);
-});
+            v.HasOne(x => x.Gebruiker)
+                .WithOne()
+                .HasForeignKey<Vrijwilliger>(x => x.GebruikerId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
 
-        // Koppeltabellen met samengestelde primaire sleutel
-        modelBuilder.Entity<EvenementSponsor>().HasKey(x => new { x.EvenementId, x.SponsorId });
-        modelBuilder.Entity<GebruikerRol>().HasKey(x => new { x.GebruikerId, x.RolId });
-        modelBuilder.Entity<RolRecht>().HasKey(x => new { x.RolId, x.RechtId });
-        modelBuilder.Entity<GebruikerDraaiboektaak>().HasKey(x => new { x.GebruikerId, x.TaakId });
+        // Koppeltabellen met samengestelde primaire sleutel.
+        modelBuilder.Entity<EvenementSponsor>()
+            .HasKey(x => new { x.EvenementId, x.SponsorId });
 
-        // Contactvraag: Gebruiker is optioneel
+        modelBuilder.Entity<GebruikerRol>()
+            .HasKey(x => new { x.GebruikerId, x.RolId });
+
+        modelBuilder.Entity<RolRecht>()
+            .HasKey(x => new { x.RolId, x.RechtId });
+
+        modelBuilder.Entity<GebruikerDraaiboektaak>()
+            .HasKey(x => new { x.GebruikerId, x.TaakId });
+
+        // Contactvraag: Gebruiker is optioneel.
         modelBuilder.Entity<Contactvraag>()
             .HasOne(c => c.Gebruiker)
             .WithMany(g => g.Contactvragen)
             .HasForeignKey(c => c.GebruikerId)
             .IsRequired(false);
 
-        // Geldbedragen
-        modelBuilder.Entity<Transactie>().Property(t => t.Bedrag).HasPrecision(10, 2);
-        modelBuilder.Entity<Betaling>().Property(b => b.Bedrag).HasPrecision(10, 2);
+        // Geldbedragen.
+        modelBuilder.Entity<Transactie>()
+            .Property(t => t.Bedrag)
+            .HasPrecision(10, 2);
+
+        modelBuilder.Entity<Betaling>()
+            .Property(b => b.Bedrag)
+            .HasPrecision(10, 2);
     }
 }

@@ -696,6 +696,30 @@ namespace avond4daagseBackend.Migrations
                     b.ToTable("Transacties");
                 });
 
+            modelBuilder.Entity("Avond4DaagseBackend.Models.VeelgesteldeVraag", b =>
+                {
+                    b.Property<int>("VeelgesteldeVraagId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("VeelgesteldeVraagId"));
+
+                    b.Property<string>("Antwoord")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Volgorde")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Vraag")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("VeelgesteldeVraagId");
+
+                    b.ToTable("VeelgesteldeVragen");
+                });
+
             modelBuilder.Entity("Avond4DaagseBackend.Models.Vrijwilliger", b =>
                 {
                     b.Property<int>("VrijwilligersId")
@@ -747,6 +771,387 @@ namespace avond4daagseBackend.Migrations
                         .IsUnique();
 
                     b.ToTable("Vrijwilligers");
+                });
+
+            modelBuilder.Entity("Avond4DaagseBackend.Models.WebsiteInhoud", b =>
+                {
+                    b.Property<int>("WebsiteInhoudId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("WebsiteInhoudId"));
+
+                    b.Property<string>("AfsluitingBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("AfsluitingLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("AfsluitingTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactAfsluitingLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactAfsluitingTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactAfsluitingTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactDeelnameTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactDeelnameTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactFormulierBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactFormulierLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactFormulierOpslagTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactFormulierTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactHeroBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactHeroLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactHeroTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactOrganisatieBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactOrganisatieLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactOrganisatieTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactSamenwerkenTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ContactSamenwerkenTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FooterSlogan")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("HeroBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("HeroTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfAfsluitingLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfAfsluitingTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfAfsluitingTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfFormulierBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfFormulierLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfFormulierTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfHeroBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfHeroLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfHeroTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfMeldingTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfMeldingTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfWistJeDatTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijfWistJeDatTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("InschrijvenBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlanningOpmerking")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischHeroBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischHeroLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischHeroTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischHulpLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischHulpTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischHulpTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischOverzichtLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischOverzichtTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischOverzichtTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischVoorbereidingBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischVoorbereidingLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischVoorbereidingTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PraktischeInfoBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProgrammaBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProgrammaDisclaimer")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProgrammaTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesBekijkRouteTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesBekijkRouteTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesHeroBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesHeroLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesHeroTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesKiesAfstandTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesKiesAfstandTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesVoorlopigLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesVoorlopigTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesWandelSamenTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesWandelSamenTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesWerkwijzeLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RoutesWerkwijzeTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorBronTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorDankLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorDankTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorDankTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorDatabaseLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorDatabaseTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorDatabaseTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorHeroBeschrijving")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorHeroLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorHeroTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorSamenwerkenExtraTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorSamenwerkenLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorSamenwerkenTekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SponsorSamenwerkenTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("VeelgesteldeVragenLabel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("VeelgesteldeVragenTitel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding1Tekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding1Titel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding2Tekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding2Titel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding3Tekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding3Titel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding4Tekst")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Voorbereiding4Titel")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("WebsiteInhoudId");
+
+                    b.ToTable("WebsiteInhouden");
                 });
 
             modelBuilder.Entity("Avond4DaagseBackend.Models.Begeleider", b =>
