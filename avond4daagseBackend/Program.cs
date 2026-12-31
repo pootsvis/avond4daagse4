@@ -10,6 +10,17 @@ using Stripe;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Alleen voor integratietests: een tijdelijke Stripe-testsleutel instellen.
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Configuration.AddInMemoryCollection(
+        new Dictionary<string, string?>
+        {
+            ["Stripe:SecretKey"] = "sk_test_dummy",
+            ["Stripe:WebhookSecret"] = "whsec_test_dummy"
+        });
+}
+
 // Stripe configureren
 var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
 
@@ -122,3 +133,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }
