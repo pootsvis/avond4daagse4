@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace avond4daagseBackend.Controllers;
+namespace Avond4DaagseBackend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
