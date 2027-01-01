@@ -1,4 +1,3 @@
-
 using Avond4DaagseBackend.DTOs;
 using Avond4DaagseBackend.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -40,5 +39,15 @@ public class CommunicatieController(
                 message = ex.Message
             });
         }
+    }
+
+    [HttpGet("geschiedenis")]
+    public async Task<ActionResult<List<CommunicatieGeschiedenisResponse>>>
+        GetGeschiedenis()
+    {
+        var geschiedenis =
+            await communicatieService.GetGeschiedenisAsync();
+
+        return Ok(geschiedenis);
     }
 }

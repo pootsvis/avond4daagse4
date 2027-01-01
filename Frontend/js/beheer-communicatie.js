@@ -692,7 +692,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         sendButton.textContent = "Bericht versturen";
 
-        renderRecipients();
+       sendButton.textContent = "Bericht versturen";
+
+renderRecipients();
+laadGeschiedenis();
 
     }
 
@@ -782,9 +785,136 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ======================================
-    // 13. START
     // ======================================
+// 13. VERZENDGESCHIEDENIS LADEN
+// ======================================
 
-    laadOntvangers();
+let historyRequestId = 0;
+
+async function laadGeschiedenis() {
+
+    const requestId = ++historyRequestId;
+    const historyBody = $("bcHistoryBody");
+
+    function toonMelding(tekst) {
+
+        historyBody.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.className = "bc-empty";
+        cell.textContent = tekst;
+
+        row.appendChild(cell);
+        historyBody.appendChild(row);
+    }
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5278/api/Communicatie/geschiedenis",
+            {
+                credentials: "include",
+                cache: "no-store"
+            }
+        );
+
+        if (requestId !== historyRequestId) {
+            return;
+        }
+
+        if (response.status === 401) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                "Verzendgeschiedenis ophalen mislukt."
+            );
+        }
+
+        const data = await response.json();
+
+        if (requestId !== historyRequestId) {
+            return;
+        }
+
+        if (!Array.isArray(data)) {
+            throw new Error("Ongeldige API-response.");
+        }
+
+        historyBody.replaceChildren();
+
+        if (data.length === 0) {
+
+            toonMelding("Er zijn nog geen berichten verstuurd.");
+
+            return;
+        }
+
+        data.forEach(item => {
+
+            const row = document.createElement("tr");
+
+            const pending = item.status === "In behandeling";
+
+            const waarden = [
+                new Date(item.verstuurdOp).toLocaleString("nl-NL"),
+                item.onderwerp,
+                item.aantalOntvangers,
+                pending ? "—" : item.verzonden,
+                pending ? "—" : item.mislukt
+            ];
+
+            waarden.forEach(waarde => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = waarde;
+
+                row.appendChild(cell);
+            });
+
+            const statusCell = document.createElement("td");
+            const badge = document.createElement("span");
+
+            badge.className = "bc-badge ";
+
+            if (item.status === "Verzonden") {
+                badge.className += "bc-badge-success";
+            } else if (item.status === "Mislukt") {
+                badge.className += "bc-badge-danger";
+            } else {
+                badge.className += "bc-badge-warning";
+            }
+
+            badge.textContent = item.status;
+
+            statusCell.appendChild(badge);
+            row.appendChild(statusCell);
+
+            historyBody.appendChild(row);
+        });
+
+    } catch (error) {
+
+        if (requestId === historyRequestId) {
+            toonMelding(error.message);
+        }
+
+        console.error(error);
+    }
+}
+
+
+// ======================================
+// 14. START
+// ======================================
+
+laadOntvangers();
+laadGeschiedenis();
 
 });

@@ -4,6 +4,7 @@ using Avond4DaagseBackend.Data;
 using Avond4DaagseBackend.DTOs;
 using Avond4DaagseBackend.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Avond4DaagseBackend.Models;
 
 namespace Avond4DaagseBackend.Services;
 
@@ -155,8 +156,23 @@ public class CommunicatieService(
         // 5. E-MAILS VERSTUREN
         // ======================================
 
-        int verzonden = 0;
-        int mislukt = 0;
+        var historie = new CommunicatieBericht
+{
+    Onderwerp = onderwerp,
+    AantalInschrijvingen = inschrijvingen.Count,
+    AantalOntvangers = ontvangers.Count,
+    Verzonden = 0,
+    Mislukt = 0,
+    Status = "In behandeling",
+    VerstuurdOp = DateTime.UtcNow
+};
+
+context.CommunicatieBerichten.Add(historie);
+
+await context.SaveChangesAsync();
+
+int verzonden = 0;
+int mislukt = 0;
 
         foreach (string ontvanger in ontvangers)
         {
@@ -206,14 +222,41 @@ public class CommunicatieService(
         // 7. RESULTAAT TERUGSTUREN
         // ======================================
 
-        return new CommunicatieResponse
-        {
-            AantalInschrijvingen = inschrijvingen.Count,
-            AantalOntvangers = ontvangers.Count,
-            Verzonden = verzonden,
-            Mislukt = mislukt,
-            Status = status,
-            VerstuurdOp = DateTime.UtcNow
-        };
+        historie.Verzonden = verzonden;
+historie.Mislukt = mislukt;
+historie.Status = status;
+
+await context.SaveChangesAsync();
+
+return new CommunicatieResponse
+{
+    AantalInschrijvingen = historie.AantalInschrijvingen,
+    AantalOntvangers = historie.AantalOntvangers,
+    Verzonden = historie.Verzonden,
+    Mislukt = historie.Mislukt,
+    Status = historie.Status,
+    VerstuurdOp = historie.VerstuurdOp
+};
+    }
+
+    public async Task<List<CommunicatieGeschiedenisResponse>>
+        GetGeschiedenisAsync()
+    {
+        return await context.CommunicatieBerichten
+            .AsNoTracking()
+            .OrderByDescending(b => b.VerstuurdOp)
+            .ThenByDescending(b => b.CommunicatieBerichtId)
+            .Take(100)
+            .Select(b => new CommunicatieGeschiedenisResponse
+            {
+                CommunicatieBerichtId = b.CommunicatieBerichtId,
+                Onderwerp = b.Onderwerp,
+                AantalOntvangers = b.AantalOntvangers,
+                Verzonden = b.Verzonden,
+                Mislukt = b.Mislukt,
+                Status = b.Status,
+                VerstuurdOp = b.VerstuurdOp
+            })
+            .ToListAsync();
     }
 }
