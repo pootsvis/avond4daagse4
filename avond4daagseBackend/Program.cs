@@ -72,6 +72,7 @@ builder.Services.AddScoped<IDocentService, DocentService>();
 
 // EMAIL SERVICE
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<ICommunicatieService, CommunicatieService>();
 
 // AUTHENTICATIE MET COOKIES
 builder.Services

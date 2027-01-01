@@ -52,6 +52,44 @@ namespace avond4daagseBackend.Migrations
                     b.ToTable("Betalingen");
                 });
 
+            modelBuilder.Entity("Avond4DaagseBackend.Models.CommunicatieBericht", b =>
+                {
+                    b.Property<int>("CommunicatieBerichtId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CommunicatieBerichtId"));
+
+                    b.Property<int>("AantalInschrijvingen")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AantalOntvangers")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Mislukt")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Onderwerp")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTime>("VerstuurdOp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Verzonden")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CommunicatieBerichtId");
+
+                    b.ToTable("CommunicatieBerichten");
+                });
+
             modelBuilder.Entity("Avond4DaagseBackend.Models.Contactpersoon", b =>
                 {
                     b.Property<int>("ContactpersoonId")

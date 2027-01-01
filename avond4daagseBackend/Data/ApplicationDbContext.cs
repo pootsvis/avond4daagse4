@@ -21,6 +21,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<Contactpersoon> Contactpersonen => Set<Contactpersoon>();
     public DbSet<Inschrijving> Inschrijvingen => Set<Inschrijving>();
+    public DbSet<CommunicatieBericht> CommunicatieBerichten
+    => Set<CommunicatieBericht>();
     public DbSet<Transactie> Transacties => Set<Transactie>();
     public DbSet<Betaling> Betalingen => Set<Betaling>();
 

@@ -863,7 +863,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 15. DETAILVENSTER
     // ======================================
 
-    function showDetails(id) {
+       function showDetails(id) {
 
         const item = inschrijvingen.find(
             record => record.id === id
@@ -893,6 +893,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         $("biDetailDate").textContent =
             formatDate(item.datum);
+
+        $("biDetailEmail").textContent =
+            item.email || "Niet beschikbaar";
+
+        $("biDetailPhone").textContent =
+            item.telefoon || "Niet beschikbaar";
 
         detailDialog.showModal();
     }
