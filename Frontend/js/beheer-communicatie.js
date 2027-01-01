@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let recipients = [];
 
     const selected = new Set();
+    let isSending = false;
 
 
     // ======================================
@@ -440,10 +441,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             !messageInput.value.trim();
 
-        // Verzenden blijft uitgeschakeld totdat
-        // de backend-mailfunctionaliteit klaar is.
-
-        sendButton.disabled = true;
+        sendButton.disabled =
+    isSending ||
+    selected.size === 0 ||
+    selected.size > 100 ||
+    !subjectInput.value.trim() ||
+    !messageInput.value.trim();
 
     }
 
@@ -554,11 +557,146 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-    $("bcMessageForm").addEventListener("submit", event => {
+    $("bcMessageForm").addEventListener("submit", async event => {
 
-        event.preventDefault();
+    event.preventDefault();
 
+    const onderwerp = subjectInput.value.trim();
+    const bericht = messageInput.value.trim();
+
+    if (
+        isSending ||
+        !selected.size ||
+        selected.size > 100 ||
+        !onderwerp ||
+        !bericht
+    ) {
+        return;
+    }
+
+    const inschrijvingIds = [...selected];
+
+    const bevestigd = window.confirm(
+        "Wil je dit bericht versturen naar de " +
+        inschrijvingIds.length +
+        " geselecteerde inschrijving(en)?"
+    );
+
+    if (!bevestigd) {
+        return;
+    }
+
+    isSending = true;
+
+    const controls = [
+        subjectInput,
+        messageInput,
+        searchInput,
+        schoolFilter,
+        distanceFilter,
+        statusFilter,
+        selectAll,
+        clearSelection,
+        previewButton,
+        ...recipientList.querySelectorAll("input")
+    ];
+
+    controls.forEach(control => {
+        control.disabled = true;
     });
+
+    sendButton.disabled = true;
+    sendButton.textContent = "Bezig met versturen...";
+
+    feedback.className = "";
+    feedback.textContent = "E-mails worden verstuurd...";
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5278/api/Communicatie/versturen",
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    inschrijvingIds,
+                    onderwerp,
+                    bericht
+                })
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        if (response.status === 403) {
+            throw new Error(
+                "Je hebt geen toestemming om berichten te versturen."
+            );
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || result.title ||
+                "Versturen mislukt."
+            );
+        }
+
+        $("bcSent").textContent = result.verzonden;
+        $("bcFailed").textContent = result.mislukt;
+
+        feedback.textContent =
+            result.verzonden + " e-mail(s) verzonden, " +
+            result.mislukt + " mislukt.";
+
+        feedback.className = result.mislukt === 0
+            ? "bc-feedback-success"
+            : "bc-feedback-error";
+
+        if (result.verzonden > 0) {
+            selected.clear();
+        }
+
+        if (result.mislukt === 0) {
+            subjectInput.value = "";
+            messageInput.value = "";
+        } else if (result.verzonden > 0) {
+            feedback.textContent +=
+                " Verstuur niet opnieuw naar alle ontvangers.";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        feedback.className = "bc-feedback-error";
+
+        feedback.textContent =
+            error.message +
+            " Controleer het resultaat voordat je opnieuw verstuurt.";
+
+    } finally {
+
+        isSending = false;
+
+        controls.forEach(control => {
+            control.disabled = false;
+        });
+
+        sendButton.textContent = "Bericht versturen";
+
+        renderRecipients();
+
+    }
+
+});
 
 
     // ======================================
@@ -590,14 +728,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 .filter(item =>
 
-                    Number.isInteger(item.id) &&
+    Number.isInteger(item.id) &&
 
-                    item.id > 0 &&
+    item.id > 0 &&
 
-                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-                        .test(item.email)
+    item.status.trim().toLowerCase() !== "geannuleerd" &&
 
-                );
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        .test(item.email)
+
+);
 
             recipients.sort((a, b) =>
 
