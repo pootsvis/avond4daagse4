@@ -336,6 +336,29 @@ const PRICE_PER_PERSON = 8.50;
     // INCLUSIEF BEGELEIDERSVRAAG
     // ========================================
 
+    const koppelBegeleiderVelden = fieldset => {
+      const keuze = fieldset.querySelector('[name="begeleider[]"]');
+      const velden = fieldset.querySelector('[data-begeleider-velden]');
+      if (!keuze || !velden) return;
+      const inputs = velden.querySelectorAll("input");
+
+      const updateVelden = () => {
+        const mee = keuze.value === "ja";
+        velden.hidden = !mee;
+        velden.style.display = mee ? "" : "none";
+        inputs.forEach(input => {
+          input.disabled = !mee;
+          input.required = mee;
+          if (!mee) input.value = "";
+        });
+      };
+      keuze.addEventListener("change", updateVelden);
+      updateVelden();
+    };
+
+    // Ook de eerste deelnemer staat al in inschrijven.html.
+    participants.querySelectorAll(".pp-participant").forEach(koppelBegeleiderVelden);
+
     const createParticipant = number => {
 
       const fieldset = document.createElement(
@@ -432,6 +455,14 @@ const PRICE_PER_PERSON = 8.50;
             </select>
           </label>
 
+          <div class="pp-field-grid" data-begeleider-velden hidden>
+            <label>Naam begeleider
+              <input name="begeleiderNaam[]" maxlength="160" disabled>
+            </label>
+            <label>E-mail begeleider
+              <input name="begeleiderEmail[]" type="email" maxlength="254" disabled>
+            </label>
+          </div>
           <p
             class="pp-muted"
             style="font-size:13px;margin-top:10px;">
@@ -453,6 +484,7 @@ const PRICE_PER_PERSON = 8.50;
         </button>
       `;
 
+      koppelBegeleiderVelden(fieldset);
       return fieldset;
     };
 
@@ -567,7 +599,13 @@ const PRICE_PER_PERSON = 8.50;
             hoeveelheidKeer,
             neemtBegeleiderMee:
               begeleiderKeuze === "ja",
-            begeleiderKeuze
+
+            // Alleen voor controle van de invoer.
+            begeleiderKeuze,
+            begeleiderNaam: begeleiderKeuze === "ja"
+              ? fieldset.querySelector('[name="begeleiderNaam[]"]').value.trim() : null,
+            begeleiderEmail: begeleiderKeuze === "ja"
+              ? fieldset.querySelector('[name="begeleiderEmail[]"]').value.trim() : null
           };
         });
 
@@ -615,6 +653,8 @@ const PRICE_PER_PERSON = 8.50;
               ) ||
               deelnemer.hoeveelheidKeer < 1 ||
               deelnemer.hoeveelheidKeer > 50 ||
+              (deelnemer.neemtBegeleiderMee &&
+                (!deelnemer.begeleiderNaam || !deelnemer.begeleiderEmail)) ||
               !["ja", "nee"].includes(
                 deelnemer.begeleiderKeuze
               )
@@ -931,8 +971,14 @@ if (paymentButton) {
           `Begeleider: ${deelnemer.neemtBegeleiderMee ? "Ja" : "Nee"}`
         ];
 
-        details.forEach(detail => {
+        if (deelnemer.neemtBegeleiderMee) {
+          details.push(
+            `Naam begeleider: ${deelnemer.begeleiderNaam || "Niet ingevuld"}`,
+            `E-mail begeleider: ${deelnemer.begeleiderEmail || "Niet ingevuld"}`
+          );
+        }
 
+        details.forEach(detail => {
           const paragraph = document.createElement("p");
 
           paragraph.className = "pp-muted";
@@ -1202,3 +1248,6 @@ if (paymentButton) {
 }
 
 });
+
+
+

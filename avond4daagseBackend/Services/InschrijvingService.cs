@@ -1,4 +1,3 @@
-
 namespace Avond4DaagseBackend.Services;
 
 public class InschrijvingService(ApplicationDbContext context)
@@ -13,6 +12,8 @@ public class InschrijvingService(ApplicationDbContext context)
                 .ThenInclude(d => d.Persoon)
             .Include(i => i.Deelnemers)
                 .ThenInclude(d => d.Deelname)
+            .Include(i => i.Deelnemers)
+                .ThenInclude(d => d.Begeleider)
             .AsSplitQuery()
             .ToListAsync();
     }
@@ -26,6 +27,8 @@ public class InschrijvingService(ApplicationDbContext context)
                 .ThenInclude(d => d.Persoon)
             .Include(i => i.Deelnemers)
                 .ThenInclude(d => d.Deelname)
+            .Include(i => i.Deelnemers)
+                .ThenInclude(d => d.Begeleider)
             .AsSplitQuery()
             .FirstOrDefaultAsync(i => i.InschrijvingId == id);
 
@@ -77,31 +80,50 @@ public class InschrijvingService(ApplicationDbContext context)
             );
         }
 
+        foreach (var deelnemer in dto.Deelnemers)
+        {
+            if (!deelnemer.NeemtBegeleiderMee) continue;
+
+            string naam = deelnemer.BegeleiderNaam?.Trim() ?? "";
+            string email = deelnemer.BegeleiderEmail?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(naam) || naam.Length > 160 ||
+                !System.Net.Mail.MailAddress.TryCreate(email, out var adres) ||
+                adres.Address != email)
+            {
+                throw new InvalidOperationException(
+                    "Vul een geldige naam en e-mail in voor elke begeleider."
+                );
+            }
+        }
+
         Inschrijving inschrijving = new()
         {
-            Inschrijfdatum = DateOnly.FromDateTime(
-                DateTime.Today
-            ),
-
+            Inschrijfdatum = DateOnly.FromDateTime(DateTime.Today),
             Status = "Ingediend",
-
             AantalDeelnemers = dto.AantalDeelnemers,
-
             AfstandKm = dto.AfstandKm,
-
             EvenementId = dto.EvenementId,
 
             Contactpersoon = new Contactpersoon
             {
                 Email = dto.Contactpersoon?.Email ?? "",
-
-                Telefoonnummer =
-                    dto.Contactpersoon?.Telefoonnummer ?? ""
+                Telefoonnummer = dto.Contactpersoon?.Telefoonnummer ?? ""
             },
 
             Deelnemers = dto.Deelnemers.Select(p =>
                 new Deelnemer
                 {
+                    Begeleider = p.NeemtBegeleiderMee ? new Begeleider
+                    {
+                        Naam = p.BegeleiderNaam!.Trim(),
+                        Email = p.BegeleiderEmail!.Trim(),
+                        Status = "In afwachting",
+                        BevestigingToken = Convert.ToHexString(
+                            System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)
+                        )
+                    } : null,
+
                     Persoon = new Persoon
                     {
                         Voornaam = p.Voornaam,
@@ -111,20 +133,10 @@ public class InschrijvingService(ApplicationDbContext context)
                     Deelname = new Deelname
                     {
                         School = p.School,
-
-                        Groep = string.Empty,
-
                         Geboortedatum = p.Geboortedatum,
-
                         Geboortejaar = p.Geboortedatum.Year,
-
                         HoeveelheidKeer = p.HoeveelheidKeer,
-
-                        // NIEUW:
-                        // Begeleiderskeuze opslaan.
-                        // Ja = true, Nee = false.
-                        NeemtBegeleiderMee =
-                            p.NeemtBegeleiderMee
+                        NeemtBegeleiderMee = p.NeemtBegeleiderMee
                     }
                 }
             ).ToList()
@@ -145,11 +157,9 @@ public class InschrijvingService(ApplicationDbContext context)
         UpdateInschrijvingDto dto
     )
     {
-        Inschrijving inschrijving =
-            await GetInschrijvingById(id);
+        Inschrijving inschrijving = await GetInschrijvingById(id);
 
         inschrijving.Status = dto.Status;
-
         inschrijving.AantalDeelnemers = dto.AantalDeelnemers;
 
         await context.SaveChangesAsync();
@@ -160,8 +170,7 @@ public class InschrijvingService(ApplicationDbContext context)
     // Inschrijving verwijderen.
     public async Task DeleteInschrijving(int id)
     {
-        Inschrijving inschrijving =
-            await GetInschrijvingById(id);
+        Inschrijving inschrijving = await GetInschrijvingById(id);
 
         context.Inschrijvingen.Remove(inschrijving);
 

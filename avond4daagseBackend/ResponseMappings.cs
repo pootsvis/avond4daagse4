@@ -195,6 +195,12 @@ public static class ResponseMappings
     public static DeelnemerResponse ToResponse(this Deelnemer d) => new()
     {
         DeelnemerId = d.DeelnemerId,
+        Begeleider = d.Begeleider == null ? null : new BegeleiderResponse
+        {
+            Naam = d.Begeleider.Naam,
+            Email = d.Begeleider.Email,
+            Status = d.Begeleider.Status
+        },
         Voornaam = d.Persoon?.Voornaam ?? string.Empty,
         Achternaam = d.Persoon?.Achternaam ?? string.Empty,
 
@@ -203,7 +209,6 @@ public static class ResponseMappings
             : new DeelnameDto
             {
                 School = d.Deelname.School,
-                Groep = d.Deelname.Groep,
                 Geboortejaar = d.Deelname.Geboortejaar,
                 Geboortedatum = d.Deelname.Geboortedatum,
                 HoeveelheidKeer = d.Deelname.HoeveelheidKeer,

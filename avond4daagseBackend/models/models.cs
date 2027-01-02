@@ -1,4 +1,3 @@
-
 namespace Avond4DaagseBackend.Models;
 
 // ==========================================
@@ -101,23 +100,22 @@ public class Deelnemer
     public int DeelnameId { get; set; }
     public Deelname Deelname { get; set; } = null!;
 
-    // NIEUW: deelnemer koppelen aan een inschrijving.
-    // Nullable zodat bestaande deelnemers blijven werken.
+    // Deelnemer koppelen aan een inschrijving.
     public int? InschrijvingId { get; set; }
     public Inschrijving? Inschrijving { get; set; }
+
+    public Begeleider? Begeleider { get; set; }
 }
 
 public class Deelname
 {
     public int DeelnameId { get; set; }
     public string School { get; set; } = string.Empty;
-    public string Groep { get; set; } = string.Empty;
     public int Geboortejaar { get; set; }
     public int HoeveelheidKeer { get; set; }
     public bool NeemtBegeleiderMee { get; set; }
 
-    // NIEUW: volledige geboortedatum voor inschrijvingen.
-    // Nullable om bestaande gegevens te behouden.
+    // Volledige geboortedatum voor inschrijvingen.
     public DateOnly? Geboortedatum { get; set; }
 
     public ICollection<Deelnemer> Deelnemers { get; set; } = new List<Deelnemer>();
@@ -177,10 +175,10 @@ public class Inschrijving
 
     public ICollection<Transactie> Transacties { get; set; } = new List<Transactie>();
 
-    // NIEUW: de gekozen wandelafstand.
+    // De gekozen wandelafstand.
     public int AfstandKm { get; set; }
 
-    // NIEUW: alle deelnemers bij deze inschrijving.
+    // Alle deelnemers bij deze inschrijving.
     public ICollection<Deelnemer> Deelnemers { get; set; } = new List<Deelnemer>();
 }
 
@@ -325,4 +323,16 @@ public class Taaktoewijzing
 
     public int TaakId { get; set; }
     public Draaiboektaak Draaiboektaak { get; set; } = null!;
+}
+
+// Eén begeleider per deelnemer. Oude deelnemers kunnen zonder begeleider blijven.
+public class Begeleider
+{
+    public int BegeleiderId { get; set; }
+    public int DeelnemerId { get; set; }
+    public Deelnemer Deelnemer { get; set; } = null!;
+    public string Naam { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Status { get; set; } = "In afwachting";
+    public string BevestigingToken { get; set; } = string.Empty;
 }

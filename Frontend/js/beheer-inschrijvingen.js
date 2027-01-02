@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectionText = $("biSelectionText");
     const cancelButton = $("biCancelSelected");
     const exportButton = $("biExportCSV");
+    const emailBegeleidersButton = $("biEmailBegeleiders");
+    const emailContactpersonenButton = $("biEmailContactpersonen");
     const prevButton = $("biPrev");
     const nextButton = $("biNext");
     const currentPageLabel = $("biCurrentPage");
@@ -78,6 +80,223 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ======================================
+    // BULKMAIL VENSTER
+    // ======================================
+
+    const bulkEmailDialog = document.createElement("dialog");
+
+    bulkEmailDialog.style.width = "min(600px, calc(100% - 32px))";
+    bulkEmailDialog.style.maxWidth = "600px";
+    bulkEmailDialog.style.border = "none";
+    bulkEmailDialog.style.borderRadius = "12px";
+    bulkEmailDialog.style.padding = "24px";
+
+    bulkEmailDialog.innerHTML = `
+        <form id="biBulkEmailForm">
+            <h2 id="biBulkEmailTitle">E-mail versturen</h2>
+
+            <p id="biBulkEmailInfo"></p>
+
+            <label for="biBulkEmailSubject">Onderwerp</label>
+            <input id="biBulkEmailSubject"
+                   type="text"
+                   maxlength="200"
+                   required
+                   style="display:block;width:100%;margin:8px 0 16px;padding:10px;">
+
+            <label for="biBulkEmailMessage">Bericht</label>
+            <textarea id="biBulkEmailMessage"
+                      rows="8"
+                      maxlength="10000"
+                      required
+                      style="display:block;width:100%;margin:8px 0 16px;padding:10px;resize:vertical;"></textarea>
+
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button type="button"
+                        class="bi-button"
+                        id="biBulkEmailCancel">
+                    Annuleren
+                </button>
+
+                <button type="submit"
+                        class="bi-button bi-button-primary"
+                        id="biBulkEmailSend">
+                    Versturen
+                </button>
+            </div>
+        </form>
+    `;
+
+    document.body.appendChild(bulkEmailDialog);
+
+        function getBulkEmailAddresses(type) {
+
+        const betaald = inschrijvingen.filter(
+            item => item.status === "Betaald"
+        );
+
+        const adressen = new Map();
+
+        for (const item of betaald) {
+
+            let emails = [];
+
+            if (type === "begeleiders") {
+
+                emails = item.deelnemers
+                    .filter(d => {
+                        const status = d.begeleider?.status
+                            ?.trim()
+                            .toLowerCase();
+
+                        return (
+                            status === "in afwachting" ||
+                            status === "bevestigd"
+                        );
+                    })
+                    .map(d => d.begeleider?.email);
+
+            } else {
+
+                emails = [item.email];
+            }
+
+            for (const email of emails) {
+
+                const adres = String(email || "").trim();
+
+                if (!adres || adres === "—") {
+                    continue;
+                }
+
+                const sleutel = adres.toLowerCase();
+
+                if (!adressen.has(sleutel)) {
+                    adressen.set(sleutel, adres);
+                }
+            }
+        }
+
+        return [...adressen.values()];
+    }
+
+    function updateBulkEmailButtons() {
+
+        emailBegeleidersButton.disabled =
+            getBulkEmailAddresses("begeleiders").length === 0;
+
+        emailContactpersonenButton.disabled =
+            getBulkEmailAddresses("contactpersonen").length === 0;
+    }
+
+    function openBulkEmailDialog(type) {
+
+        const adressen = getBulkEmailAddresses(type);
+
+        if (adressen.length === 0) {
+
+        feedback.textContent =
+            type === "begeleiders"
+                ? "Er zijn geen begeleiders om te mailen. Alleen begeleiders met status In afwachting of Bevestigd bij betaalde inschrijvingen worden meegenomen."
+                : "Er zijn geen contactpersonen om te mailen bij betaalde inschrijvingen.";
+
+        return;
+    }
+        $("biBulkEmailTitle").textContent =
+            type === "begeleiders"
+                ? "Mail alle begeleiders"
+                : "Mail alle contactpersonen";
+
+        $("biBulkEmailInfo").textContent =
+            "Je e-mail wordt verstuurd naar " +
+            adressen.length +
+            " unieke ontvangers van betaalde inschrijvingen.";
+
+        $("biBulkEmailSubject").value = "";
+        $("biBulkEmailMessage").value = "";
+
+        bulkEmailDialog.dataset.type = type;
+        bulkEmailDialog.showModal();
+    }
+
+    emailBegeleidersButton.addEventListener("click", () => {
+        openBulkEmailDialog("begeleiders");
+    });
+
+    emailContactpersonenButton.addEventListener("click", () => {
+        openBulkEmailDialog("contactpersonen");
+    });
+
+    $("biBulkEmailCancel").addEventListener("click", () => {
+        bulkEmailDialog.close();
+    });
+
+    $("biBulkEmailForm").addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const type = bulkEmailDialog.dataset.type;
+        const adressen = getBulkEmailAddresses(type);
+
+        const onderwerp = $("biBulkEmailSubject").value.trim();
+        const bericht = $("biBulkEmailMessage").value.trim();
+
+        if (!onderwerp || !bericht) {
+            return;
+        }
+
+        const bevestigd = window.confirm(
+            "Weet je zeker dat je deze e-mail naar " +
+            adressen.length +
+            " unieke ontvangers wilt versturen?"
+        );
+
+        if (!bevestigd) {
+            return;
+        }
+
+        const sendButton = $("biBulkEmailSend");
+        sendButton.disabled = true;
+        sendButton.textContent = "Bezig met versturen...";
+
+        try {
+
+            const resultaat = await apiRequest(
+                "/email/" + type,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        onderwerp: onderwerp,
+                        bericht: bericht
+                    })
+                }
+            );
+
+            feedback.textContent =
+                "Bulkmail afgerond. " +
+                resultaat.verzonden + " verzonden, " +
+                resultaat.mislukt + " mislukt.";
+
+            bulkEmailDialog.close();
+
+        } catch (error) {
+
+            feedback.textContent =
+                "E-mail versturen mislukt: " + error.message;
+
+        } finally {
+
+            sendButton.disabled = false;
+            sendButton.textContent = "Versturen";
+        }
+    });
+
+
+
+    // ======================================
     // 2. DATABASEGEGEVENS OMZETTEN
     // ======================================
 
@@ -95,13 +314,12 @@ document.addEventListener("DOMContentLoaded", () => {
             ].filter(Boolean).join(" ").trim(),
 
             school:
-                d.deelname?.school ||
-                d.deelname?.groep ||
-                "",
+                d.deelname?.school || "",
 
             geboortedatum:
                 d.deelname?.geboortedatum || "",
 
+            begeleider: d.begeleider || null,
             keer:
                 d.deelname?.hoeveelheidKeer ?? null
         }));
@@ -348,7 +566,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 item.telefoon,
                 item.aantal,
                 item.status,
-                item.evenementId
+                item.evenementId,
+                ...item.deelnemers.flatMap(d => [d.begeleider?.naam, d.begeleider?.email, d.begeleider?.status])
             ]
                 .join(" ")
                 .toLocaleLowerCase("nl-NL");
@@ -433,7 +652,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 8. INSCHRIJVINGSRIJ MAKEN
     // ======================================
 
-    function createRow(item) {
+    function createRow(item, deelnemer) {
 
         const row = document.createElement("tr");
 
@@ -467,12 +686,17 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         row.appendChild(
-            createCell(item.naam, "bi-name")
+            createCell(deelnemer.naam, "bi-name")
         );
 
         row.appendChild(
-            createCell(item.school)
+            createCell(deelnemer.school || "—")
         );
+
+        row.appendChild(createCell(deelnemer.begeleider?.naam || "Geen"));
+        row.appendChild(createCell(deelnemer.begeleider?.email || "—"));
+        row.appendChild(createCell(deelnemer.begeleider?.status || "—"));
+        row.appendChild(createCell(item.email));
 
         row.appendChild(
             createCell(item.aantal)
@@ -597,7 +821,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 "bi-no-results"
             );
 
-            cell.colSpan = 9;
+            cell.colSpan = 13;
 
             row.appendChild(cell);
             tableBody.appendChild(row);
@@ -606,9 +830,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             currentPageRows.forEach(item => {
 
-                tableBody.appendChild(
-                    createRow(item)
-                );
+                item.deelnemers.forEach(deelnemer => {
+                    tableBody.appendChild(createRow(item, deelnemer));
+                });
             });
         }
 
@@ -640,6 +864,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         updateStatistics();
         updateSelectionUI();
+        updateBulkEmailButtons();
     }
 
 
@@ -741,6 +966,9 @@ document.addEventListener("DOMContentLoaded", () => {
             selected.delete(id);
         }
 
+        tableBody.querySelectorAll(".bi-row-select").forEach(box => {
+            box.checked = selected.has(Number(box.dataset.id));
+        });
         updateSelectionUI();
     });
 
@@ -876,30 +1104,34 @@ document.addEventListener("DOMContentLoaded", () => {
         $("biDetailNumber").textContent =
             item.nummer;
 
-        $("biDetailName").textContent =
-            item.naam;
+        $("biDetailName").textContent = item.deelnemers
+            .map(d => d.naam || "Naam onbekend").join("\n") || "—";
+        $("biDetailSchool").textContent = item.deelnemers
+            .map(d => (d.naam || "Deelnemer") + ": " + (d.school || "—"))
+            .join("\n") || "—";
+        $("biDetailGroup").textContent = item.aantal;
+        $("biDetailKeer").style.whiteSpace = "pre-line";
 
-        $("biDetailSchool").textContent =
-            item.school;
+        $("biDetailKeer").textContent = item.deelnemers
+            .map(d =>
+                (d.naam || "Deelnemer") + ": " + (d.keer ?? "—")
+            )
+            .join("\n") || "—";
+        $("biDetailDistance").textContent = item.afstand;
+        $("biDetailStatus").textContent = item.status;
+        $("biDetailDate").textContent = formatDate(item.datum);
+        $("biDetailContactEmail").textContent = item.email;
 
-        $("biDetailGroup").textContent =
-            item.aantal;
-
-        $("biDetailDistance").textContent =
-            item.afstand;
-
-        $("biDetailStatus").textContent =
-            item.status;
-
-        $("biDetailDate").textContent =
-            formatDate(item.datum);
-
-        $("biDetailEmail").textContent =
-            item.email || "Niet beschikbaar";
-
-        $("biDetailPhone").textContent =
-            item.telefoon || "Niet beschikbaar";
-
+        ["biDetailName", "biDetailSchool", "biDetailBegeleiders"].forEach(id => {
+            $(id).style.whiteSpace = "pre-line";
+        });
+        $("biDetailBegeleiders").textContent = item.deelnemers.map(d => {
+            const b = d.begeleider;
+            return "Deelnemer: " + (d.naam || "—") + "\n" +
+                "Begeleider: " + (b?.naam || "Geen") + "\n" +
+                "E-mail begeleider: " + (b?.email || "—") + "\n" +
+                "Begeleiderstatus: " + (b?.status || "—");
+        }).join("\n\n") || "—";
         detailDialog.showModal();
     }
 
@@ -961,30 +1193,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const columns = [
-            "Inschrijfnummer",
-            "Deelnemers",
-            "School",
-            "Aantal",
-            "Afstand",
-            "Status",
-            "Datum",
-            "Contact-e-mail",
-            "Telefoon",
-            "Evenement-ID"
+            "Inschrijfnummer", "Deelnemer", "School", "Aantal",
+            "Afstand", "Inschrijfstatus", "Datum", "Contact-e-mail", "Telefoon",
+            "Evenement-ID", "Begeleider", "E-mail begeleider", "Begeleiderstatus"
         ];
 
-        const dataRows = rows.map(item => [
-            item.nummer,
-            item.naam,
-            item.school,
-            item.aantal,
-            item.afstand,
-            item.status,
-            item.datum,
-            item.email,
-            item.telefoon,
-            item.evenementId
-        ]);
+        const dataRows = rows.flatMap(item => item.deelnemers.map(d => [
+            item.nummer, d.naam, d.school, item.aantal, item.afstand,
+            item.status, item.datum, item.email, item.telefoon, item.evenementId,
+            d.begeleider?.naam || "Geen", d.begeleider?.email || "—",
+            d.begeleider?.status || "—"
+        ]));
 
         const csv = [
             columns.map(csvCell).join(";"),
@@ -1079,3 +1298,6 @@ document.addEventListener("DOMContentLoaded", () => {
     laadInschrijvingen();
 
 });
+
+
+

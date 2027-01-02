@@ -35,7 +35,6 @@ public class DeelnemerService(ApplicationDbContext context) : IDeelnemerService
             Deelname = new Deelname
             {
                 School = deelnemerDto.Deelname.School,
-                Groep = deelnemerDto.Deelname.Groep,
                 Geboortejaar = deelnemerDto.Deelname.Geboortejaar,
                 HoeveelheidKeer = deelnemerDto.Deelname.HoeveelheidKeer,
                 NeemtBegeleiderMee = deelnemerDto.Deelname.NeemtBegeleiderMee
@@ -59,7 +58,6 @@ public class DeelnemerService(ApplicationDbContext context) : IDeelnemerService
         deelnemer.Persoon.Voornaam = deelnemerDto.Voornaam;
         deelnemer.Persoon.Achternaam = deelnemerDto.Achternaam;
         deelnemer.Deelname.School = deelnemerDto.Deelname.School;
-        deelnemer.Deelname.Groep = deelnemerDto.Deelname.Groep;
         deelnemer.Deelname.Geboortejaar = deelnemerDto.Deelname.Geboortejaar;
         deelnemer.Deelname.HoeveelheidKeer = deelnemerDto.Deelname.HoeveelheidKeer;
         deelnemer.Deelname.NeemtBegeleiderMee = deelnemerDto.Deelname.NeemtBegeleiderMee;

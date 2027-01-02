@@ -56,7 +56,6 @@ public class DocentService(
                 DeelnemerId = d.DeelnemerId,
                 Voornaam = d.Persoon.Voornaam,
                 Achternaam = d.Persoon.Achternaam,
-                Groep = d.Deelname.Groep,
                 Geboortejaar = d.Deelname.Geboortejaar
             })
             .ToListAsync();
@@ -86,7 +85,6 @@ public class DocentService(
                         DeelnemerId = d.DeelnemerId,
                         Voornaam = d.Persoon.Voornaam,
                         Achternaam = d.Persoon.Achternaam,
-                        Groep = d.Deelname.Groep,
                         Geboortejaar = d.Deelname.Geboortejaar
                     })
                     .ToList()
