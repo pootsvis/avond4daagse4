@@ -32,6 +32,10 @@ const PAGINA_RECHTEN = {
         "Voorzitter"
     ],
 
+    "website-inhoud.html": [
+        "Voorzitter"
+    ],
+
     "inzetschema.html": ALLE_ROLLEN,
 
     "mijn-beschikbaarheid.html": [
@@ -249,6 +253,45 @@ function pasNavigatieAan(rollen) {
     );
 
     if (sidebar) {
+        // Website-inhoud alleen tonen aan de voorzitter.
+        if (rollen.includes("Voorzitter")) {
+
+            const nav = sidebar.querySelector(
+                ".bm-navigation"
+            );
+
+            if (
+                nav &&
+                !nav.querySelector(
+                    'a[href="website-inhoud.html"]'
+                )
+            ) {
+
+                const link = document.createElement("a");
+
+                link.href = "website-inhoud.html";
+
+                const icon = document.createElement("span");
+
+                icon.className = "bm-nav-icon";
+                icon.textContent = "✎";
+
+                link.append(
+                    icon,
+                    document.createTextNode(" Website-inhoud")
+                );
+
+                const evenementenLink = nav.querySelector(
+                    'a[href="evenementen.html"]'
+                );
+
+                if (evenementenLink) {
+                    evenementenLink.after(link);
+                } else {
+                    nav.appendChild(link);
+                }
+            }
+        }
 
         sidebar.querySelectorAll("a[href]")
             .forEach(link => {
