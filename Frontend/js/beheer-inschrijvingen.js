@@ -1091,7 +1091,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 15. DETAILVENSTER
     // ======================================
 
-    function showDetails(id) {
+       function showDetails(id) {
 
         const item = inschrijvingen.find(
             record => record.id === id
